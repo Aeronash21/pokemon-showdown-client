@@ -62,7 +62,7 @@
 					this.curTeam.dex = Dex.mod('champions');
 				}
 				if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
-					this.curTeam.dex = Dex.mod('pokerogue');
+					this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 				}
 				Storage.activeSetList = this.curSetList;
 			}
@@ -793,7 +793,7 @@
 				this.curTeam.dex = Dex.mod('champions');
 			}
 			if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
-				this.curTeam.dex = Dex.mod('pokerogue');
+				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
 			Storage.activeSetList = this.curSetList = Storage.unpackTeam(this.curTeam.team);
 			this.curTeamIndex = i;
@@ -1268,6 +1268,8 @@
 					buf += '<label class="label">Format:</label><button class="select formatselect teambuilderformatselect" name="format" value="' + this.curTeam.format + '">' + (isGenericFormat(this.curTeam.format) ? '<em>Select a format</em>' : BattleLog.escapeFormat(this.curTeam.format)) + '</button>';
 					var btnClass = 'button' + (!this.curSetList.length || app.isDisconnected ? ' disabled' : '');
 					buf += ' <button name="validate" class="' + btnClass + '"><i class="fa fa-check"></i> Validate</button></li>';
+					var starterPoints = this.starterPointsHTML();
+					if (starterPoints) buf += '<li class="format-select">' + starterPoints + '</li>';
 				}
 				if (!this.curSetList.length) {
 					buf += '<li><em>you have no pokemon lol</em></li>';
@@ -1367,7 +1369,7 @@
 			} else {
 				buf += '<div class="setcell-sprite"></div>';
 			}
-			buf += '<div class="setcell setcell-pokemon"><label>Pok&eacute;mon</label><input type="text" name="pokemon" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.species) + '" autocomplete="off" /></div></div>';
+			buf += '<div class="setcell setcell-pokemon"><label>Pok&eacute;mon' + this.starterCostLabel(set) + '</label><input type="text" name="pokemon" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.species) + '" autocomplete="off" /></div></div>';
 
 			// details
 			buf += '<div class="setcol setcol-details"><div class="setrow">';
@@ -1684,7 +1686,7 @@
 				this.curTeam.dex = Dex.mod('champions');
 			}
 			if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
-				this.curTeam.dex = Dex.mod('pokerogue');
+				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
 			this.save();
 			if (this.curTeam.gen === 5 && !Dex.loadedSpriteData['bw']) Dex.loadSpriteData('bw');
@@ -2102,7 +2104,38 @@
 			if (this.curSetList.length < this.curTeam.capacity && !isAdd) {
 				buf += '<button name="addPokemon"><i class="fa fa-plus"></i></button> ';
 			}
+			var starterPoints = this.starterPointsHTML();
+			if (starterPoints) buf += ' ' + starterPoints;
 			return buf;
+		},
+		/**
+		 * PokeRogue Starter Points formats: the team's total starter cost against the
+		 * limit (red when it's over), or '' for other formats.
+		 */
+		starterPointsHTML: function () {
+			var limit = Dex.pokeRogueStarterPoints(this.curTeam.format);
+			if (!limit) return '';
+			var total = 0;
+			var costs = [];
+			for (var i = 0; i < this.curSetList.length; i++) {
+				var set = this.curSetList[i];
+				if (!set.species) continue;
+				var cost = Dex.pokeRogueStarterCost(set.species) || 0;
+				total += cost;
+				costs.push(set.species + ' ' + cost);
+			}
+			var over = total > limit;
+			var title = 'Starter costs (an evolution or form costs the same as its starter)' +
+				(costs.length ? ': ' + costs.join(', ') : '') + (over ? '. The team is over the limit.' : '');
+			return '<span class="starterpoints" title="' + BattleLog.escapeHTML(title) + '"' +
+				(over ? ' style="color:#d33"' : '') + '>Starter points: <strong>' + total + '</strong> / ' + limit + '</span>';
+		},
+		/** PokeRogue Starter Points formats: " · N points" for a set's Pokémon label, or ''. */
+		starterCostLabel: function (set) {
+			if (!set.species || !Dex.pokeRogueStarterPoints(this.curTeam.format)) return '';
+			var cost = Dex.pokeRogueStarterCost(set.species);
+			if (cost === null) return '';
+			return ' &middot; ' + cost + ' pt' + (cost === 1 ? '' : 's');
 		},
 		updatePokemonSprite: function () {
 			var set = this.curSet;

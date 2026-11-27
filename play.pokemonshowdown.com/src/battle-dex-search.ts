@@ -89,7 +89,7 @@ export class DexSearch {
 		}
 	}
 	static unselectableResultTypes = ['header', 'html', 'sortpokemon', 'sortmove'];
-	firstPokemonColumn: 'Tier' | 'Number' = 'Number';
+	firstPokemonColumn: 'Tier' | 'Number' | 'Cost' = 'Number';
 	numAbilityCols: 0 | 1 | 2 = 0;
 
 	/**
@@ -209,6 +209,8 @@ export class DexSearch {
 		}
 		this.typedSearch = this.getTypedSearch(searchType, format, speciesOrSet);
 		this.numAbilityCols = 0;
+		// (PokeRogue Starter Points formats: the first column is the starter cost)
+		this.firstPokemonColumn = this.typedSearch?.starterPoints ? 'Cost' : 'Number';
 		if (this.typedSearch) {
 			this.dex = this.typedSearch.dex;
 			if (searchType === 'pokemon' && this.dex.gen >= 3 && this.dex.modid !== 'gen7letsgo') {
@@ -684,6 +686,11 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	 */
 	pokeRogueFormat = '' as ID;
 	/**
+	 * PokeRogue Starter Points formats: the points a team can spend (0 otherwise).
+	 * Pokémon results are grouped by starter cost.
+	 */
+	starterPoints = 0;
+	/**
 	 * PokeRogue Fusion: the set's second Pokémon. Its moves count too, and the
 	 * fusion's ability is one of its abilities.
 	 */
@@ -831,8 +838,10 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (pokeRogueFormat) {
 			// PokeRogue OU / Ubers / AG / VGC / VGC Restricted / Random Battle, and Chaos
 			this.formatType = 'pokerogue';
-			this.dex = Dex.mod('pokerogue' as ID);
+			// (Flip Stat formats: species with reversed base stats)
+			this.dex = Dex.pokeRogueDex(pokeRogueFormat);
 			this.pokeRogueFormat = pokeRogueFormat;
+			this.starterPoints = Dex.pokeRogueStarterPoints(pokeRogueFormat);
 			format = (pokeRogueFormat.startsWith('chaos') ? 'anythinggoes' : pokeRogueFormat.slice(9) || 'ou') as ID;
 			this.isDoubles = format.startsWith('vgc');
 		}
@@ -1444,7 +1453,25 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			results.push(row);
 		}
 		if (results.length && results[results.length - 1][0] === 'header') results.pop();
+		if (this.starterPoints) return this.groupByStarterCost(results);
 		return results;
+	}
+	/** PokeRogue Starter Points formats: the Pokémon grouped by starter cost, highest first. */
+	groupByStarterCost(results: SearchRow[]): SearchRow[] {
+		const byCost = new Map<number, SearchRow[]>();
+		for (const row of results) {
+			if (row[0] !== 'pokemon') continue;
+			const cost = Dex.pokeRogueStarterCost(row[1]) ?? 0;
+			const group = byCost.get(cost);
+			if (group) group.push(row);
+			else byCost.set(cost, [row]);
+		}
+		const grouped: SearchRow[] = [];
+		// (Array.from: Babel compiles spreads in loose mode, which only works on arrays)
+		for (const cost of Array.from(byCost.keys()).sort((a, b) => b - a)) {
+			grouped.push(['header', `${cost} point${cost === 1 ? '' : 's'}`], ...byCost.get(cost)!);
+		}
+		return grouped;
 	}
 	filter(row: SearchRow, filters: string[][]) {
 		if (!filters) return true;

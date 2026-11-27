@@ -543,6 +543,8 @@ export const Dex = new class implements ModdedDex {
 	loadedSpriteData = { xy: 1, bw: 0 };
 	loadedTextData: { [lang: string]: 1 | Promise<void> } = { en: 1 };
 	moddedDexes: { [mod: string]: ModdedDex } = {};
+	/** (PokeRogue Flip Stat formats' teambuilder dex, see pokeRogueDex) */
+	flippedPokeRogueDex: ModdedDex | null = null;
 
 	/**
 	 * April Fools' Day setting:
@@ -587,9 +589,61 @@ export const Dex = new class implements ModdedDex {
 		// (Chaos: PokeRogue + Mix and Mega + Shared Power)
 		if (dex.gen === 9 && (formatid.includes('pokerogue') || formatid.startsWith('chaos')) &&
 			window.BattleTeambuilderTable?.['pokerogue']) {
-			dex = Dex.mod('pokerogue' as ID);
+			dex = Dex.pokeRogueDex(format);
 		}
 		return dex;
+	}
+
+	/** The format id without its "genN" (e.g. `pokerogueouflipstat`), as the PokeRogue tables key formats. */
+	pokeRogueFormatKey(format: string) {
+		return toID(format).replace(/^gen\d+/, '');
+	}
+	/**
+	 * PokeRogue formats: the dex their teambuilder uses. A Flip Stat format (Flipped
+	 * Mod) gets one whose species have their base stats reversed, as they are in its
+	 * battles: HP and Spe swap, Atk and SpD, Def and SpA. (Battles keep the regular
+	 * dex: their tooltips flip the stats themselves.)
+	 */
+	pokeRogueDex(format: string): ModdedDex {
+		const dex = Dex.mod('pokerogue' as ID);
+		const table = window.BattleTeambuilderTable?.['pokerogue'];
+		if (!table?.flippedFormats?.[Dex.pokeRogueFormatKey(format)]) return dex;
+		if (!Dex.flippedPokeRogueDex) {
+			const cache: { [id: string]: Species } = {};
+			const flipped: ModdedDex = Object.create(dex);
+			flipped.species = {
+				get: (name: string): Species => {
+					const species = dex.species.get(name);
+					if (cache[species.id]) return cache[species.id];
+					const s = species.baseStats;
+					const copy = Object.create(Object.getPrototypeOf(species));
+					Object.assign(copy, species, {
+						baseStats: { hp: s.spe, atk: s.spd, def: s.spa, spa: s.def, spd: s.atk, spe: s.hp },
+					});
+					cache[species.id] = copy;
+					return copy;
+				},
+			};
+			Dex.flippedPokeRogueDex = flipped;
+		}
+		return Dex.flippedPokeRogueDex;
+	}
+	/** PokeRogue Starter Points formats: the points a team can spend (0 for other formats). */
+	pokeRogueStarterPoints(format: string): number {
+		const table = window.BattleTeambuilderTable?.['pokerogue'];
+		return table?.starterPointLimits?.[Dex.pokeRogueFormatKey(format)] || 0;
+	}
+	/**
+	 * PokeRogue: a Pokémon's starter cost (an evolution or form costs the same as its
+	 * starter), or null if it has none.
+	 */
+	pokeRogueStarterCost(species: string): number | null {
+		const costs = window.BattleTeambuilderTable?.['pokerogue']?.starterCosts;
+		if (!costs) return null;
+		let cost = costs[toID(species)];
+		// (cosmetic forms, like the Unown letters: their base species')
+		if (typeof cost !== 'number') cost = costs[toID(Dex.species.get(species).baseSpecies)];
+		return typeof cost === 'number' ? cost : null;
 	}
 
 	resolveAvatar(avatar: string): string {

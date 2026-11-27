@@ -316,8 +316,15 @@
 
 		// number
 		var tier = this.engine ? this.engine.getTier(pokemon) : pokemon.num;
-		// buf += '<span class="col numcol">' + (pokemon.num >= 0 ? pokemon.num : 'CAP') + '</span> ';
-		buf += '<span class="col numcol">' + tier + '</span> ';
+		// PokeRogue Starter Points formats: the starter cost instead of the tier
+		var typedSearch = this.engine && this.engine.typedSearch;
+		if (typedSearch && typedSearch.starterPoints) {
+			var cost = Dex.pokeRogueStarterCost(pokemon.id);
+			buf += '<span class="col numcol" title="Starter cost: ' + cost + ' point' + (cost === 1 ? '' : 's') + '">' + (cost === null ? '' : cost) + '</span> ';
+		} else {
+			// buf += '<span class="col numcol">' + (pokemon.num >= 0 ? pokemon.num : 'CAP') + '</span> ';
+			buf += '<span class="col numcol">' + tier + '</span> ';
+		}
 
 		// icon
 		buf += '<span class="col iconcol">';

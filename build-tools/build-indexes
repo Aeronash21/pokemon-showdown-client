@@ -1267,6 +1267,12 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			eggMoves: {},
 			// species id -> passive ability name
 			passives: {},
+			// species id -> starter cost (an evolution or form costs the same as its starter)
+			starterCosts: {},
+			// format id without "gen9" -> points limit, for formats with "PokeRogue Starter Points"
+			starterPointLimits: {},
+			// format id without "gen9" -> 1, for formats with "Flipped Mod" (PokeRogue Flip Stat)
+			flippedFormats: {},
 			overrideTier: {},
 			tiers: [],
 			formatSlices: {},
@@ -1280,6 +1286,22 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		const prSpecies = Object.keys(prDex.data.Pokedex).sort()
 			.map(id => prDex.species.get(id))
 			.filter(species => species.pokeRogue);
+
+		// Starter costs (battle-only and cosmetic forms without their own use their base form's)
+		const starterCostOf = species => {
+			for (let current = species, i = 0; current?.exists && i < 3; i++) {
+				if (typeof current.starterCost === 'number') return current.starterCost;
+				const from = current.battleOnly || current.changesFrom ||
+					(current.baseSpecies !== current.name ? current.baseSpecies : undefined);
+				const next = prDex.species.get(Array.isArray(from) ? from[0] : from || '');
+				current = next.exists && next.id !== current.id ? next : null;
+			}
+			return undefined;
+		};
+		for (const species of prSpecies) {
+			const cost = starterCostOf(species);
+			if (cost !== undefined) table.starterCosts[species.id] = cost;
+		}
 
 		const moveIndex = new Map();
 		for (const species of prSpecies) {
@@ -1355,6 +1377,11 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				if (banned) bans[species.id] = 1;
 			}
 			table.metagameBans[format.id.slice(4)] = bans;
+			// PokeRogue challenge formats (teambuilder: starter costs, flipped base stats)
+			if (ruleTable.has('pokeroguestarterpoints')) {
+				table.starterPointLimits[format.id.slice(4)] = Number(ruleTable.valueRules.get('pokeroguestarterpoints')) || 10;
+			}
+			if (ruleTable.has('flippedmod')) table.flippedFormats[format.id.slice(4)] = 1;
 		}
 
 		// Items: National Dex items, minus Z-Crystals (except Ultranecrozium Z), plus Max Mushrooms
