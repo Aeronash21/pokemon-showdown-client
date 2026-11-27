@@ -2125,7 +2125,7 @@
 				costs.push(set.species + ' ' + cost);
 			}
 			var over = total > limit;
-			var title = 'Starter costs (an evolution or form costs the same as its starter)' +
+			var title = 'Starter costs, with every PokéRogue cost reduction (an evolution or form costs the same as its starter)' +
 				(costs.length ? ': ' + costs.join(', ') : '') + (over ? '. The team is over the limit.' : '');
 			return '<span class="starterpoints" title="' + BattleLog.escapeHTML(title) + '"' +
 				(over ? ' style="color:#d33"' : '') + '>Starter points: <strong>' + total + '</strong> / ' + limit + '</span>';

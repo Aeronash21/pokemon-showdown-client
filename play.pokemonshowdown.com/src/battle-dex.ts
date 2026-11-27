@@ -634,7 +634,8 @@ export const Dex = new class implements ModdedDex {
 		return table?.starterPointLimits?.[Dex.pokeRogueFormatKey(format)] || 0;
 	}
 	/**
-	 * PokeRogue: a Pokémon's starter cost (an evolution or form costs the same as its
+	 * PokeRogue: a Pokémon's starter cost after PokéRogue's cost reductions (3+ points:
+	 * 2 less; 2 points: 0.5; 1 point: 0.25; an evolution or form costs the same as its
 	 * starter), or null if it has none.
 	 */
 	pokeRogueStarterCost(species: string): number | null {

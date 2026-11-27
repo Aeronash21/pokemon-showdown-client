@@ -1267,7 +1267,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			eggMoves: {},
 			// species id -> passive ability name
 			passives: {},
-			// species id -> starter cost (an evolution or form costs the same as its starter)
+			// species id -> starter cost after PokéRogue's cost reductions (an evolution or form costs the
+			// same as its starter): the server's species.starterCost
 			starterCosts: {},
 			// format id without "gen9" -> points limit, for formats with "PokeRogue Starter Points"
 			starterPointLimits: {},
