@@ -1349,9 +1349,7 @@
 				buf += '</li>';
 				return buf;
 			}
-			// PokeRogue: the server's damage calculator (/pokeroguecalc)
-			var calcButton = isPokeRogueFormat(this.curTeam.format) ? ' <button name="calcSet" title="Open it in the Pok&eacute;Rogue damage calculator, as Pok&eacute;mon 1"><i class="fa fa-calculator"></i>Calc</button>' : '';
-			buf += '<div class="setmenu"><button name="copySet"><i class="fa fa-files-o"></i>Copy</button> <button name="importSet"><i class="fa fa-upload"></i>Import/Export</button> <button name="moveSet"><i class="fa fa-arrows"></i>Move</button> <button name="deleteSet"><i class="fa fa-trash"></i>Delete</button>' + calcButton + '</div>';
+			buf += '<div class="setmenu"><button name="copySet"><i class="fa fa-files-o"></i>Copy</button> <button name="importSet"><i class="fa fa-upload"></i>Import/Export</button> <button name="moveSet"><i class="fa fa-arrows"></i>Move</button> <button name="deleteSet"><i class="fa fa-trash"></i>Delete</button></div>';
 			buf += '<div class="setchart-nickname">';
 			buf += '<label>Nickname</label><input type="text" name="nickname" class="textbox" value="' + BattleLog.escapeHTML(set.name || '') + '" placeholder="' + BattleLog.escapeHTML(species.baseSpecies) + '" />';
 			buf += '</div>';
@@ -1823,13 +1821,6 @@
 		},
 
 		// copy/import/export/move/delete
-		calcSet: function (i, button) {
-			i = +($(button).closest('li').attr('value'));
-			var set = this.curSetList[i];
-			button.blur();
-			if (!set || !set.species) return;
-			app.send('/pokeroguecalc load 1 format:' + this.curTeam.format + '\n' + Storage.exportTeam([set]).trim());
-		},
 		copySet: function (i, button) {
 			i = +($(button).closest('li').attr('value'));
 			this.clipboardAdd($.extend(true, {}, this.curSetList[i]));
