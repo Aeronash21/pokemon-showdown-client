@@ -30,6 +30,9 @@ function linkStyle(url: string) {
 function requireScript(url: string) {
 	const scriptEl = document.createElement('script');
 	scriptEl.src = url;
+	// in order: graphics.js needs Dex (battledata.js) loaded first, or its
+	// effects' images are looked for next to the replay
+	scriptEl.async = false;
 	document.head.appendChild(scriptEl);
 }
 
