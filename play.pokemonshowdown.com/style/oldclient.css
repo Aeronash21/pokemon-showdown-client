@@ -2317,6 +2317,33 @@ p.or:after {
 	font-size: 8pt;
 	font-weight: bold;
 }
+/* PokeRogue Boss Battle: the teambuilder's Challenger / Boss toggle, and the
+   boss's bars drawn like PokéRogue's boss HP bar (86px, in its green) */
+.bossmode .button.cur {
+	font-weight: bold;
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35);
+}
+.bossbarpreview {
+	white-space: nowrap;
+	font-size: 8pt;
+}
+.bossbarpreview-bar {
+	position: relative;
+	display: inline-block;
+	vertical-align: middle;
+	width: 86px;
+	height: 2px;
+	background: #39FF7B;
+	border-bottom: 2px solid #0EB22F;
+	outline: 1px solid #404040;
+}
+.bossbarpreview-bar .bossdivider {
+	position: absolute;
+	top: 0;
+	width: 1px;
+	height: 4px;
+	background: #FFFFFF;
+}
 .teamchart li.format-select select,
 .teamchart li.format-select option {
 	margin-right: 5px;
