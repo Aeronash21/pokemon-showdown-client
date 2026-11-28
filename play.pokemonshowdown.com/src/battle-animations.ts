@@ -1560,7 +1560,7 @@ export class BattleScene implements BattleSceneStub {
 		pokemon.sprite.updateHPText(pokemon);
 
 		let $hp = pokemon.sprite.$statbar.find('div.hp');
-		let w = pokemon.hpWidth(150);
+		let w = pokemon.hpWidth(pokemon.hpBarWidth());
 		let hpcolor = BattleScene.getHPColor(pokemon);
 		let callback;
 		if (hpcolor === 'y') {
@@ -1584,7 +1584,7 @@ export class BattleScene implements BattleSceneStub {
 		pokemon.sprite.updateHPText(pokemon);
 
 		let $hp = pokemon.sprite.$statbar.find('div.hp');
-		let w = pokemon.hpWidth(150);
+		let w = pokemon.hpWidth(pokemon.hpBarWidth());
 		let hpcolor = BattleScene.getHPColor(pokemon);
 		let callback;
 		if (hpcolor === 'g') {
@@ -2851,7 +2851,8 @@ export class PokemonSprite extends Sprite {
 	}
 
 	getStatbarHTML(pokemon: Pokemon) {
-		let buf = '<div class="statbar' + (this.isFrontSprite ? ' lstatbar' : ' rstatbar') + this.getClassForPosition(pokemon.slot) + '" style="display: none">';
+		let buf = '<div class="statbar' + (this.isFrontSprite ? ' lstatbar' : ' rstatbar') + this.getClassForPosition(pokemon.slot) +
+			(pokemon.bossSegments ? ' bossbar' : '') + '" style="display: none">';
 		const ignoreNick = this.isFrontSprite && (this.scene.battle.ignoreOpponent || this.scene.battle.ignoreNicks);
 		buf += `<strong>${BattleLog.escapeHTML(ignoreNick ? pokemon.speciesForme : pokemon.name)}`;
 		const gender = pokemon.gender;
@@ -2871,7 +2872,9 @@ export class PokemonSprite extends Sprite {
 			buf += ` <img src="${Dex.resourcePrefix}sprites/types/Tera${pokemon.terastallized}.png" alt="Tera-${pokemon.terastallized}" style="vertical-align:text-bottom;" height="16" width="16" />`;
 		}
 
-		buf += `</strong><div class="hpbar"><div class="hptext"></div><div class="hptextborder"></div><div class="prevhp"><div class="hp"></div></div><div class="status"></div>`;
+		buf += `</strong><div class="hpbar"><div class="hptext"></div><div class="hptextborder"></div><div class="prevhp"><div class="hp"></div></div>`;
+		if (pokemon.bossSegments) buf += `<div class="bossdividers"></div>`;
+		buf += `<div class="status"></div>`;
 		buf += `</div>`;
 		return buf;
 	}
@@ -2904,15 +2907,31 @@ export class PokemonSprite extends Sprite {
 			if (this.$statbar) this.$statbar.hide();
 			return;
 		}
+		if (this.$statbar && this.$statbar.hasClass('bossbar') !== !!pokemon.bossSegments) {
+			// it just became a PokéRogue boss (or stopped being one): rebuild the
+			// statbar with the other HP bar, where the old one was
+			const shown = {
+				display: this.$statbar.css('display'),
+				left: this.$statbar.css('left'),
+				top: this.$statbar.css('top'),
+				opacity: this.$statbar.css('opacity'),
+			};
+			this.$statbar.remove();
+			this.$statbar = $(this.getStatbarHTML(pokemon));
+			this.$statbar.css(shown);
+			this.scene.$stat.append(this.$statbar);
+			updatePrevhp = true;
+		}
 		if (!this.$statbar) {
 			this.$statbar = $(this.getStatbarHTML(pokemon));
 			this.scene.$stat.append(this.$statbar);
 			updatePrevhp = true;
 		}
+		if (pokemon.bossSegments) this.updateBossBar(pokemon);
 		let hpcolor;
 		if (updatePrevhp || updateHp) {
 			hpcolor = BattleScene.getHPColor(pokemon);
-			let w = pokemon.hpWidth(150);
+			let w = pokemon.hpWidth(pokemon.hpBarWidth());
 			let $hp = this.$statbar.find('.hp');
 			$hp.css({
 				width: w,
@@ -2925,7 +2944,7 @@ export class PokemonSprite extends Sprite {
 		}
 		if (updatePrevhp) {
 			let $prevhp = this.$statbar.find('.prevhp');
-			$prevhp.css('width', pokemon.hpWidth(150) + 1);
+			$prevhp.css('width', pokemon.hpWidth(pokemon.hpBarWidth()) + 1);
 			if (hpcolor === 'g') $prevhp.removeClass('prevhp-yellow prevhp-red');
 			else if (hpcolor === 'y') $prevhp.removeClass('prevhp-red').addClass('prevhp-yellow');
 			else $prevhp.addClass('prevhp-yellow prevhp-red');
@@ -3002,6 +3021,32 @@ export class PokemonSprite extends Sprite {
 			effect = [label, 'neutral'];
 		}
 		return (PokemonSprite.statusTable[id] = `<span class="${effect[1]}">${effect[0].replace(/ /g, '&nbsp;')}</span> `);
+	}
+
+	/**
+	 * A PokéRogue boss's HP bar (Boss Battle), drawn like PokéRogue's
+	 * EnemyBattleInfo: a 1px divider at each bar's end (at round(maxHP / bars *
+	 * n) HP), white while that bar is unbroken and #404040 once it's broken. The
+	 * longer bar stays centred where the usual one would be, inside the field.
+	 */
+	updateBossBar(pokemon: Pokemon) {
+		if (!this.$statbar) return;
+		const width = pokemon.hpBarWidth();
+		const extra = width - 150;
+		const statbarWidth = 154 + extra + 8;
+		let left = this.statbarLeft - Math.round(extra / 2);
+		left = Math.min(left, 640 - statbarWidth - (this.isFrontSprite ? 2 : 34));
+		left = Math.max(left, this.isFrontSprite ? 34 : 2);
+		this.$statbar.css('margin-left', left - this.statbarLeft);
+
+		let buf = '';
+		const maxhp = pokemon.maxhp || 100;
+		for (let s = 1; s < pokemon.bossSegments; s++) {
+			const x = Math.round(maxhp / pokemon.bossSegments * s) / maxhp * width;
+			const broken = pokemon.bossSegmentIndex < s;
+			buf += `<div class="bossdivider${broken ? ' broken' : ''}" style="left:${1 + Math.round(x - 0.5)}px"></div>`;
+		}
+		this.$statbar.find('.bossdividers').html(buf);
 	}
 
 	updateHPText(pokemon: Pokemon) {

@@ -232,6 +232,25 @@ License: GPLv2
 .lstatbar .hpbar .hptextborder {
 	left: -3px;
 }
+/* PokéRogue Boss Battle: the boss's longer HP bar (269px, PokéRogue's 86:48),
+   with a 1px divider at the end of each bar: white while it holds, dark once
+   it's broken (battle-animations.ts updateBossBar) */
+.statbar.bossbar {
+	width: 273px;
+}
+.statbar.bossbar .hpbar {
+	width: 270px;
+}
+.statbar .hpbar .bossdivider {
+	position: absolute;
+	top: 1px;
+	width: 1px;
+	height: 8px;
+	background: #FFFFFF;
+}
+.statbar .hpbar .bossdivider.broken {
+	background: #404040;
+}
 .statbar .status {
 	min-height: 10px;
 	font-size: 7pt;

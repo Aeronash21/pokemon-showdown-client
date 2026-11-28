@@ -23,6 +23,13 @@
 	function isPokeRogueFormat(format) {
 		return !!format && (format.includes('pokerogue') || /^(gen9)?chaos/.test(format));
 	}
+	/**
+	 * [Gen 9] PokeRogue Boss Battle: a team for it is either a Boss team (one
+	 * Pokémon: capacity 1) or a Challenger team (up to 6).
+	 */
+	function isBossBattleFormat(format) {
+		return !!format && format.includes('pokeroguebossbattle');
+	}
 	function isChaosFormat(format) {
 		return !!format && /^(gen9)?chaos/.test(format);
 	}
@@ -528,7 +535,8 @@
 					// support dragging and dropping buttons.
 					buf += '<li><div name="edit" data-value="' + i + '" class="team';
 					if (team.capacity === 24) buf += ' pc-box';
-					buf += '" draggable="true"><strong><span>' + BattleLog.escapeHTML(formatText) + '</span>' + BattleLog.escapeHTML(team.name) + '</strong><small>';
+					buf += '" draggable="true"><strong><span>' + BattleLog.escapeHTML(formatText) + '</span>' + BattleLog.escapeHTML(team.name) +
+						(team.capacity === 1 ? ' <em>(Boss)</em>' : '') + '</strong><small>';
 					buf += Storage.getTeamIcons(team);
 					buf += '</small></div><button name="edit" value="' + i + '"><i class="fa fa-pencil" aria-label="Edit" title="Edit (you can also just click on the team)"></i></button><button name="duplicate" value="' + i + '" title="Duplicate" aria-label="Duplicate"><i class="fa fa-clone"></i></button><button name="delete" value="' + i + '"><i class="fa fa-trash"></i> Delete</button></li>';
 
@@ -1210,10 +1218,9 @@
 					if (bracketIndex >= 0) {
 						format = name.substr(1, bracketIndex - 1);
 						if (format && format.slice(0, 3) !== 'gen') format = 'gen6' + format;
-						if (format && format.endsWith('-box')) {
-							format = format.slice(0, -4);
-							capacity = 50;
-						}
+						var split = Storage.splitCapacity(format);
+						format = split.format;
+						capacity = split.capacity === 24 ? 50 : split.capacity;
 						name = $.trim(name.substr(bracketIndex + 1));
 					}
 					Storage.teams.push({
@@ -1254,6 +1261,11 @@
 				if (this.curSetList.length && !this.curSetList[this.curSetList.length - 1].species) {
 					this.curSetList.splice(this.curSetList.length - 1, 1);
 				}
+				// a pasted or imported team of several Pokémon can't stay a Boss team
+				if (this.curTeam.capacity === 1 && this.curSetList.length > 1) {
+					this.curTeam.capacity = 6;
+					this.save();
+				}
 
 				var isGenericFormat = function (formatName) {
 					if (!formatName) return true;
@@ -1270,6 +1282,8 @@
 					buf += ' <button name="validate" class="' + btnClass + '"><i class="fa fa-check"></i> Validate</button></li>';
 					var starterPoints = this.starterPointsHTML();
 					if (starterPoints) buf += '<li class="format-select">' + starterPoints + '</li>';
+					var bossMode = this.bossModeHTML();
+					if (bossMode) buf += '<li class="format-select">' + bossMode + '</li>';
 				}
 				if (!this.curSetList.length) {
 					buf += '<li><em>you have no pokemon lol</em></li>';
@@ -1674,6 +1688,7 @@
 		},
 		changeFormat: function (format) {
 			this.curTeam.format = format;
+			if (this.curTeam.capacity === 1 && !isBossBattleFormat(format)) this.curTeam.capacity = 6;
 			this.curTeam.gen = this.getGen(this.curTeam.format);
 			this.curTeam.dex = Dex.forGen(this.curTeam.gen);
 			if (this.curTeam.format.includes('letsgo')) {
@@ -2106,6 +2121,7 @@
 			}
 			var starterPoints = this.starterPointsHTML();
 			if (starterPoints) buf += ' ' + starterPoints;
+			if (this.curTeam.capacity === 1 && isBossBattleFormat(this.curTeam.format)) buf += ' ' + this.bossBarsHTML();
 			return buf;
 		},
 		/**
@@ -2129,6 +2145,64 @@
 				(costs.length ? ': ' + costs.join(', ') : '') + (over ? '. The team is over the limit.' : '');
 			return '<span class="starterpoints" title="' + BattleLog.escapeHTML(title) + '"' +
 				(over ? ' style="color:#d33"' : '') + '>Starter points: <strong>' + total + '</strong> / ' + limit + '</span>';
+		},
+		/**
+		 * PokeRogue Boss Battle: the team's mode. A Challenger team has up to 6
+		 * Pokémon (3 picked at Team Preview); a Boss team has one, which battles
+		 * with PokéRogue boss HP bars.
+		 */
+		bossModeHTML: function () {
+			if (!isBossBattleFormat(this.curTeam.format)) return '';
+			var isBoss = this.curTeam.capacity === 1;
+			var count = 0;
+			for (var i = 0; i < this.curSetList.length; i++) {
+				if (this.curSetList[i].species) count++;
+			}
+			var buf = '<span class="bossmode"><label class="label">Team:</label> ';
+			buf += '<button name="setBossMode" value="challenger" class="button' + (isBoss ? '' : ' cur') +
+				'" title="Up to 6 Pok&eacute;mon; you pick 3 of them at Team Preview"><i class="fa fa-users"></i> Challenger</button> ';
+			buf += '<button name="setBossMode" value="boss" class="button' + (isBoss ? ' cur' : '') + '"';
+			if (!isBoss && count > 1) {
+				buf += ' disabled title="A boss is a single Pok&eacute;mon: remove the others first"';
+			} else {
+				buf += ' title="A single Pok&eacute;mon, with PokéRogue boss HP bars"';
+			}
+			buf += '><i class="fa fa-shield"></i> Boss</button>';
+			if (isBoss) buf += ' ' + this.bossBarsHTML();
+			buf += '</span>';
+			return buf;
+		},
+		/** How many bars the boss will have, as PokéRogue counts them, drawn like its HP bar. */
+		bossBarsHTML: function () {
+			var set = this.curSetList[0];
+			if (!set || !set.species) return '<small>Add your boss Pok&eacute;mon</small>';
+			var species = this.curTeam.dex.species.get(set.species);
+			var level = set.level || 100;
+			var bars = 2 + (level >= 100 ? 1 : 0) + (species.bst >= 670 ? 1 : 0);
+			var title = 'HP bars: 2, +1 at level 100, +1 for a base stat total of 670 or more (' +
+				species.name + ': level ' + level + ', ' + species.bst + ')';
+			var buf = '<span class="bossbarpreview" title="' + BattleLog.escapeHTML(title) + '">';
+			buf += '<span class="bossbarpreview-bar">';
+			for (var s = 1; s < bars; s++) {
+				buf += '<span class="bossdivider" style="left:' + (100 * s / bars).toFixed(2) + '%"></span>';
+			}
+			buf += '</span> <strong>' + bars + '</strong> bars</span>';
+			return buf;
+		},
+		setBossMode: function (mode) {
+			if (!isBossBattleFormat(this.curTeam.format)) return;
+			if (mode === 'boss') {
+				var count = 0;
+				for (var i = 0; i < this.curSetList.length; i++) {
+					if (this.curSetList[i].species) count++;
+				}
+				if (count > 1) return;
+				this.curTeam.capacity = 1;
+			} else {
+				this.curTeam.capacity = 6;
+			}
+			this.save();
+			this.update();
 		},
 		/** PokeRogue Starter Points formats: " · N points" for a set's Pokémon label, or ''. */
 		starterCostLabel: function (set) {

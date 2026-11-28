@@ -42,6 +42,9 @@ export type WeatherState = [name: string, minTimeLeft: number, maxTimeLeft: numb
 export type HPColor = 'r' | 'y' | 'g';
 export type PPState = number | [number, number];
 
+/** PokéRogue's boss HP bar is 86 px long against the usual 48: Showdown's 150 px, scaled the same way */
+const BOSS_HP_BAR_WIDTH = Math.round(150 * 86 / 48);
+
 export class Pokemon implements PokemonDetails, PokemonHealth {
 	name = '';
 	speciesForme = '';
@@ -101,6 +104,12 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 	prevItemEffect = '';
 	nature: Dex.NatureName | undefined = undefined;
 	terastallized = '';
+	/**
+	 * PokéRogue Boss Battle (|-bossbar|): how many bars the boss's HP bar has
+	 * (0: not a boss), and the index of its highest unbroken one.
+	 */
+	bossSegments = 0;
+	bossSegmentIndex = 0;
 	teraType = '';
 	moddedType: Dex.TypeName[] = [];
 
@@ -604,6 +613,13 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 	//
 	// This function is NOT used in the calculation of any other displayed
 	// percentages or ranges, which have their own, more complex, formulae.
+	/**
+	 * The width of the HP bar, in px. A PokéRogue boss gets a longer one, in
+	 * PokéRogue's proportions (86 px instead of 48 there).
+	 */
+	hpBarWidth() {
+		return this.bossSegments ? BOSS_HP_BAR_WIDTH : 150;
+	}
 	hpWidth(maxWidth: number) {
 		if (this.fainted || !this.hp) return 0;
 
@@ -3271,6 +3287,15 @@ export class Battle {
 			this.scene.beforeMove(poke);
 			this.animateMove(poke, move, poke2, kwArgs);
 			this.scene.afterMove(poke);
+			break;
+		}
+		case '-bossbar': {
+			// PokéRogue Boss Battle: |-bossbar|POKEMON|SEGMENTS|INDEX, when the
+			// boss comes in and each time bars break
+			const poke = this.getPokemon(args[1])!;
+			poke.bossSegments = parseInt(args[2], 10) || 0;
+			poke.bossSegmentIndex = parseInt(args[3], 10) || 0;
+			this.scene.updateStatbarIfExists(poke);
 			break;
 		}
 		case '-hint': case '-message': case '-candynamax': {

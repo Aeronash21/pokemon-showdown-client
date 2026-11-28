@@ -863,6 +863,19 @@ Storage.deleteAllTeams = function () {};
  * Team importing and exporting
  *********************************************************/
 
+/**
+ * A team's capacity is kept as a suffix on its format: "-box" for a PC box
+ * (24), "-boss" for a PokeRogue Boss Battle boss (1 Pokémon), none for 6.
+ */
+Storage.splitCapacity = function (format) {
+	if (format && format.endsWith('-box')) return {format: format.slice(0, -4), capacity: 24};
+	if (format && format.endsWith('-boss')) return {format: format.slice(0, -5), capacity: 1};
+	return {format: format, capacity: 6};
+};
+Storage.capacitySuffix = function (capacity) {
+	return capacity === 24 ? '-box' : capacity === 1 ? '-boss' : '';
+};
+
 Storage.unpackAllTeams = function (buffer) {
 	if (!buffer) return [];
 
@@ -870,12 +883,10 @@ Storage.unpackAllTeams = function (buffer) {
 		// old format
 		return JSON.parse(buffer).map(function (oldTeam) {
 			var format = oldTeam.format || 'gen9';
-			var capacity = 6;
 			if (format && format.slice(0, 3) !== 'gen') format = 'gen6' + format;
-			if (format && format.endsWith('-box')) {
-				format = format.slice(0, -4);
-				capacity = 24;
-			}
+			var split = Storage.splitCapacity(format);
+			format = split.format;
+			var capacity = split.capacity;
 			return {
 				name: oldTeam.name || '',
 				format: format,
@@ -899,10 +910,10 @@ Storage.unpackLine = function (line) {
 	if (leftBracketIndex > pipeIndex) leftBracketIndex = 0;
 	var bracketIndex = line.indexOf(']');
 	if (bracketIndex > pipeIndex) bracketIndex = -1;
-	var isBox = line.slice(0, bracketIndex).endsWith('-box');
 	var slashIndex = line.lastIndexOf('/', pipeIndex);
 	if (slashIndex < 0) slashIndex = bracketIndex; // line.slice(slashIndex + 1, pipeIndex) will be ''
-	var format = bracketIndex > 0 ? line.slice((leftBracketIndex ? leftBracketIndex + 1 : 0), isBox ? bracketIndex - 4 : bracketIndex) : 'gen9';
+	var split = Storage.splitCapacity(bracketIndex > 0 ? line.slice((leftBracketIndex ? leftBracketIndex + 1 : 0), bracketIndex) : 'gen9');
+	var format = split.format;
 	if (format && format.slice(0, 3) !== 'gen') format = 'gen6' + format;
 	return {
 		teamid: leftBracketIndex > 0 ? Number(line.slice(0, leftBracketIndex)) : undefined,
@@ -910,7 +921,7 @@ Storage.unpackLine = function (line) {
 		format: format,
 		gen: parseInt(format[3], 10) || 6,
 		team: line.slice(pipeIndex + 1),
-		capacity: isBox ? 24 : 6,
+		capacity: split.capacity,
 		folder: line.slice(bracketIndex + 1, slashIndex > 0 ? slashIndex : bracketIndex + 1),
 		iconCache: ''
 	};
@@ -920,7 +931,7 @@ Storage.packAllTeams = function (teams) {
 	return teams.map(function (team) {
 		return (
 			(team.teamid ? '' + team.teamid + '[' : '') +
-			(team.format ? '' + team.format + (team.capacity === 24 ? '-box]' : ']') : '') +
+			(team.format ? '' + team.format + Storage.capacitySuffix(team.capacity) + ']' : '') +
 			(team.folder ? '' + team.folder + '/' : '') + team.name + '|' +
 			Storage.getPackedTeam(team)
 		);
@@ -1382,10 +1393,9 @@ Storage.importTeam = function (buffer, teams) {
 			if (bracketIndex >= 0) {
 				format = line.substr(1, bracketIndex - 1);
 				if (format && format.slice(0, 3) !== 'gen') format = 'gen6' + format;
-				if (format && format.endsWith('-box')) {
-					format = format.slice(0, -4);
-					capacity = 24;
-				}
+				var split = Storage.splitCapacity(format);
+				format = split.format;
+				capacity = split.capacity;
 				line = $.trim(line.substr(bracketIndex + 1));
 			}
 			if (teams.length && typeof teams[teams.length - 1].team !== 'string') {
@@ -1537,7 +1547,7 @@ Storage.exportAllTeams = function () {
 	var buf = '';
 	for (var i = 0, len = Storage.teams.length; i < len; i++) {
 		var team = Storage.teams[i];
-		buf += '=== ' + (team.format ? '[' + team.format + (team.capacity === 24 ? '-box] ' : '] ') : '') + (team.folder ? '' + team.folder + '/' : '') + team.name + ' ===\n\n';
+		buf += '=== ' + (team.format ? '[' + team.format + Storage.capacitySuffix(team.capacity) + '] ' : '') + (team.folder ? '' + team.folder + '/' : '') + team.name + ' ===\n\n';
 		buf += Storage.exportTeam(team.team);
 		buf += '\n';
 	}
@@ -1548,7 +1558,7 @@ Storage.exportFolder = function (folder) {
 	for (var i = 0, len = Storage.teams.length; i < len; i++) {
 		var team = Storage.teams[i];
 		if (team.folder + "/" === folder || team.format === folder) {
-			buf += '=== ' + (team.format ? '[' + team.format + (team.capacity === 24 ? '-box] ' : '] ') : '') + (team.folder ? '' + team.folder + '/' : '') + team.name + ' ===\n\n';
+			buf += '=== ' + (team.format ? '[' + team.format + Storage.capacitySuffix(team.capacity) + '] ' : '') + (team.folder ? '' + team.folder + '/' : '') + team.name + ' ===\n\n';
 			buf += Storage.exportTeam(team.team);
 			buf += '\n';
 		}
@@ -1847,10 +1857,9 @@ Storage.nwLoadTeamFile = function (filename, localApp) {
 		format = line.slice(1, bracketIndex);
 		if (format && !format.startsWith('gen')) format = 'gen6' + format;
 		if (format && /^gen6gen[0-9]/.test(format)) format = format.slice(4);
-		if (format && format.endsWith('-box')) {
-			format = format.slice(0, -4);
-			capacity = 24;
-		}
+		var split = Storage.splitCapacity(format);
+		format = split.format;
+		capacity = split.capacity;
 		line = $.trim(line.slice(bracketIndex + 1));
 	}
 	fs.readFile(this.dir + 'Teams/' + filename, function (err, data) {
@@ -1934,7 +1943,7 @@ Storage.nwDeleteTeamFile = function (filename, callback) {
 Storage.nwSaveTeam = function (team) {
 	if (!team) return;
 	var filename = team.name + '.txt';
-	if (team.format) filename = '[' + team.format + (team.capacity === 24 ? '-box] ' : '] ') + filename;
+	if (team.format) filename = '[' + team.format + Storage.capacitySuffix(team.capacity) + '] ' + filename;
 	filename = filename.trim().replace(/[\\\/]+/g, '');
 	if (team.folder) filename = '' + team.folder.replace(/[\\\/]+/g, '') + '/' + filename;
 
@@ -1982,7 +1991,7 @@ Storage.nwDoSaveAllTeams = function () {
 	for (var i = 0; i < this.teams.length; i++) {
 		var team = this.teams[i];
 		var filename = team.name + '.txt';
-		if (team.format) filename = '[' + team.format + (team.capacity === 24 ? '-box] ' : '] ') + filename;
+		if (team.format) filename = '[' + team.format + Storage.capacitySuffix(team.capacity) + '] ' + filename;
 		filename = $.trim(filename).replace(/[\\\/]+/g, '');
 
 		team.filename = filename;
