@@ -33,27 +33,40 @@ function requireScript(url: string) {
 	document.head.appendChild(scriptEl);
 }
 
-linkStyle('https://play.pokemonshowdown.com/style/font-awesome.css?');
-linkStyle('https://play.pokemonshowdown.com/style/battle.css?a7');
-linkStyle('https://play.pokemonshowdown.com/style/replay.css?a7');
-linkStyle('https://play.pokemonshowdown.com/style/utilichart.css?a7');
+/**
+ * The client this script came from (https://play.pokemonshowdown.com/, or a
+ * self-hosted client): replays play back with its copies of everything, so a
+ * self-hosted client's own formats, data and sprites show up in them.
+ */
+const ROOT = (() => {
+	const src = (document.currentScript as HTMLScriptElement | null)?.src || '';
+	const match = /^(https?:\/\/[^?#]*\/)js\/replay-embed\.js(?:[?#].*)?$/.exec(src);
+	return match ? match[1] : 'https://play.pokemonshowdown.com/';
+})();
 
-requireScript('https://play.pokemonshowdown.com/js/lib/ps-polyfill.js');
-requireScript('https://play.pokemonshowdown.com/config/config.js?a7');
-requireScript('https://play.pokemonshowdown.com/js/lib/jquery-1.11.0.min.js');
-requireScript('https://play.pokemonshowdown.com/js/lib/html-sanitizer-minified.js');
-requireScript('https://play.pokemonshowdown.com/js/battle-sound.js');
-requireScript('https://play.pokemonshowdown.com/js/battledata.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/pokedex-mini.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/pokedex-mini-bw.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/graphics.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/pokedex.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/moves.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/abilities.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/items.js?a7');
-requireScript('https://play.pokemonshowdown.com/data/teambuilder-tables.js?a7');
-requireScript('https://play.pokemonshowdown.com/js/battle-tooltips.js?a7');
-requireScript('https://play.pokemonshowdown.com/js/battle.js?a7');
+linkStyle(ROOT + 'style/font-awesome.css?');
+linkStyle(ROOT + 'style/battle.css?a7');
+linkStyle(ROOT + 'style/replay.css?a7');
+linkStyle(ROOT + 'style/utilichart.css?a7');
+linkStyle(ROOT + 'style/pokerogue-recolor.css');
+
+requireScript(ROOT + 'js/lib/ps-polyfill.js');
+requireScript(ROOT + 'config/config.js?a7');
+requireScript(ROOT + 'js/lib/jquery-1.11.0.min.js');
+requireScript(ROOT + 'js/lib/html-sanitizer-minified.js');
+requireScript(ROOT + 'js/battle-sound.js');
+requireScript(ROOT + 'js/battledata.js?a7');
+requireScript(ROOT + 'data/pokedex-mini.js?a7');
+requireScript(ROOT + 'data/pokedex-mini-bw.js?a7');
+requireScript(ROOT + 'data/graphics.js?a7');
+requireScript(ROOT + 'data/pokedex.js?a7');
+requireScript(ROOT + 'data/moves.js?a7');
+requireScript(ROOT + 'data/abilities.js?a7');
+requireScript(ROOT + 'data/items.js?a7');
+requireScript(ROOT + 'data/teambuilder-tables.js?a7');
+requireScript(ROOT + 'sprites-variants/variants.js');
+requireScript(ROOT + 'js/battle-tooltips.js?a7');
+requireScript(ROOT + 'js/battle.js?a7');
 
 const Replays = {
 	$el: null! as JQuery,

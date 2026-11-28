@@ -3027,16 +3027,18 @@ export class PokemonSprite extends Sprite {
 	 * A PokéRogue boss's HP bar (Boss Battle), drawn like PokéRogue's
 	 * EnemyBattleInfo: a 1px divider at each bar's end (at round(maxHP / bars *
 	 * n) HP), white while that bar is unbroken and #404040 once it's broken. The
-	 * longer bar stays centred where the usual one would be, inside the field.
+	 * longer bar stays centred where the usual one would be, but between the
+	 * trainers' panels (100px each side), with room for the HP percentage.
 	 */
 	updateBossBar(pokemon: Pokemon) {
 		if (!this.$statbar) return;
 		const width = pokemon.hpBarWidth();
 		const extra = width - 150;
 		const statbarWidth = 154 + extra + 8;
+		// (the HP percentage sits left of a front sprite's bar, right of a back sprite's)
 		let left = this.statbarLeft - Math.round(extra / 2);
-		left = Math.min(left, 640 - statbarWidth - (this.isFrontSprite ? 2 : 34));
-		left = Math.max(left, this.isFrontSprite ? 34 : 2);
+		left = Math.min(left, 540 - statbarWidth - (this.isFrontSprite ? 0 : 34));
+		left = Math.max(left, 100 + (this.isFrontSprite ? 34 : 0));
 		this.$statbar.css('margin-left', left - this.statbarLeft);
 
 		let buf = '';
