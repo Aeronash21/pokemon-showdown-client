@@ -16,6 +16,9 @@
  * them unless it has PokéRogue variants drawn on different art, which then
  * keeps Showdown's own sprites so they match.
  *
+ * The Starmobiles' back sprites and icons come from build-tools/pokerogue-starmobiles/
+ * (see its README).
+ *
  * Usage: node build-tools/build-shiny-variants PATH/TO/PokeRogue-Dex [PATH/TO/built/pokemon-showdown]
  * (the server checkout needs `node build` run, for its dist/ folder)
  */
@@ -164,10 +167,38 @@ for (const [id, info] of Object.entries(pokengine.sprites)) {
 	pokengineCount++;
 }
 
+// ---------------------------------------------------------------------------
+// The Starmobiles' back sprites and icons (build-tools/pokerogue-starmobiles/)
+//
+// PokéRogue never drew Starmobile back sprites: its back images (and so the
+// SearchDex's) are plain Revavroom's. Their backs are their own front sprites,
+// mirrored, instead. Their icons are PokéRogue's.
+
+const starmobileDir = path.join(__dirname, 'pokerogue-starmobiles');
+for (const tier of [0, 1]) {
+	const backDir = TIER_DIRS[tier] + '-back';
+	for (const file of fs.readdirSync(path.join(starmobileDir, backDir))) {
+		const id = file.replace(/\.png$/, '');
+		const entry = variants[id];
+		if (!entry?.[tier]) throw new Error(`build-tools/pokerogue-starmobiles/${backDir}/${file}: ${id} has no ${TIER_DIRS[tier]} sprite`);
+		const back = path.join(starmobileDir, backDir, file);
+		fs.copyFileSync(back, path.join(outDir, backDir, file));
+		entry[tier] = [...entry[tier].slice(0, 2), ...pngSize(back)];
+	}
+}
+fs.mkdirSync(path.join(outDir, 'icons'));
+for (const file of fs.readdirSync(path.join(starmobileDir, 'icons'))) {
+	const id = file.replace(/\.png$/, '');
+	if (!variants[id]) throw new Error(`build-tools/pokerogue-starmobiles/icons/${file}: ${id} has no sprites`);
+	fs.copyFileSync(path.join(starmobileDir, 'icons', file), path.join(outDir, 'icons', file));
+	variants[id].icon = 1;
+}
+
 fs.writeFileSync(path.join(outDir, 'variants.js'),
 	`// PokéRogue shiny variants: Rare ("2") and Epic ("3") sprites, "f" = female. Pokémon that only\n` +
 	`// PokéRogue has, and Gen 9 Pokémon (Pokéngine's sprites), also get their normal ("0") and shiny ("1") sprites.\n` +
-	`// [front width, front height, back width, back height]. Built by build-tools/build-shiny-variants.\n` +
+	`// [front width, front height, back width, back height]. "icon": 1 = its own icon, in icons/.\n` +
+	`// Built by build-tools/build-shiny-variants.\n` +
 	`// Sprites from PokéRogue (https://pokerogue.net, https://github.com/pagefaultgames/pokerogue) via\n` +
 	`// Sandstormer's PokeRogue SearchDex (https://github.com/Sandstormer/PokeRogue-Dex). Gen 9 normal and\n` +
 	`// shiny sprites from Pokéngine's Nintendo region (https://pokengine.org).\n` +
@@ -179,6 +210,7 @@ fs.writeFileSync(path.join(outDir, 'README.md'),
 	`Rare (\`rare/\`, \`rare-back/\`) and Epic (\`epic/\`, \`epic-back/\`) shiny variants, named by Showdown species ID ` +
 	`(\`-f\` = female), plus the normal (\`normal/\`) and shiny (\`shiny/\`) sprites of Pokémon that only PokéRogue has, ` +
 	`and of Gen 9 Pokémon (from Pokéngine; see \`build-tools/pokengine-gen9/\`). ` +
+	`\`icons/\` has icons for Pokémon only PokéRogue has. ` +
 	`\`variants.js\` lists which exist and their sizes.\n\n` +
 	`Made by \`build-tools/build-shiny-variants\`; don't edit by hand.\n\n` +
 	`Sprites from [PokéRogue](https://pokerogue.net) ([GitHub](https://github.com/pagefaultgames/pokerogue)), ` +

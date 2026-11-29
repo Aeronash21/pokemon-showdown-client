@@ -67,7 +67,7 @@ requireScript(ROOT + 'data/moves.js?a7');
 requireScript(ROOT + 'data/abilities.js?a7');
 requireScript(ROOT + 'data/items.js?a7');
 requireScript(ROOT + 'data/teambuilder-tables.js?a7');
-requireScript(ROOT + 'sprites-variants/variants.js');
+requireScript(ROOT + 'sprites-variants/variants.js?v=20261129');
 requireScript(ROOT + 'js/battle-tooltips.js?a7');
 requireScript(ROOT + 'js/battle.js?a7');
 
