@@ -2376,15 +2376,8 @@ export class BattleTooltips {
 		value.reset(move.basePower);
 
 		if (move.id === 'acrobatics') {
-			const item = this.battle.dex.items.get(serverPokemon.item);
-			// PokéRogue formats: 110 power with no item it could lose (a Mega Stone
-			// for itself doesn't count), 99 with one
-			const pokeRogue = /PokeRogue|Chaos/.test(this.battle.tier);
-			if (!serverPokemon.item || (pokeRogue && item.megaStone &&
-				Object.keys(item.megaStone).includes(this.battle.dex.species.get(serverPokemon.speciesForme).baseSpecies))) {
+			if (!serverPokemon.item) {
 				value.modify(2, "Acrobatics + no item");
-			} else if (pokeRogue) {
-				value.modify(1.8, "Acrobatics + item (PokéRogue)");
 			}
 		}
 		let variableBPCap = ['crushgrip', 'wringout'].includes(move.id) ? 120 : move.id === 'hardpress' ? 100 : undefined;
