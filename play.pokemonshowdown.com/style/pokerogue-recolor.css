@@ -187,6 +187,8 @@ details.readmore[open] summary:before { color: #9d8ba7; }
 .statbar .hpbar .prevhp-red { background-color: #facec5; }
 .statbar .hpbar .hptext { background: #777777; color: #EEEEEE; text-shadow: #000000 0 1px 0; }
 .statbar .hpbar .hptextborder { background: transparent; border-top: 1px solid #777777; border-bottom: 1px solid #777777; }
+.statbar .hpbar .bossdivider { background: #FFFFFF; }
+.statbar .hpbar .bossdivider.broken { background: #404040; }
 .statbar span { border: 1px solid #FF4400; }
 .statbar span.brn, .statbar span.psn, .statbar span.slp, .statbar span.par, .statbar span.frz { border: 0; }
 .statbar span.brn { background: #EE5533; color: #FFFFFF; }
@@ -472,6 +474,9 @@ p.or:before, p.or:after { border-bottom: 1px solid #7b6688; }
 .teambar button:hover { background: #ddd6e2; border-color: #796585; }
 .teambar button:active { background: #cec4d4; border-color: #392f3f; }
 .teambar button:disabled, .teambar button:disabled:hover, .teambar button:disabled:active { color: #000000; background: #FCFCFC; border-color: #ae9cb8; }
+.bossmode .button.cur { box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); }
+.bossbarpreview-bar { background: #39FF7B; border-bottom: 2px solid #0EB22F; outline: 1px solid #423749; }
+.bossbarpreview-bar .bossdivider { background: #FFFFFF; }
 .setmenu button, .teamlist button { background: transparent; border: 1px solid transparent; }
 .setmenu button:hover, .teamlist button:hover { border-color: #8c7799; background: #d7cedc; }
 .setchart-nickname { border: 1px solid #9d8ba7; background: #d9cbe1; box-shadow: inset 1px 1px 0 rgba(255,255,255,.6); }
@@ -487,6 +492,19 @@ p.or:before, p.or:after { border-bottom: 1px solid #7b6688; }
 .dark .passivetoggle small { color: #7FD07F; }
 .dark .passivetoggle.passiveoff { border-color: #584961; background: #352c3a; color: #9d8ba7; }
 .dark .passivetoggle.passiveoff small { color: #F08080; }
+.passiveinputbox { border: 1px solid #b18fc4; background: #F2F8FF; }
+.passiveinputbox small { color: #2B7A2B; }
+.passiveinputbox:focus-within { border-color: #7b4d95; background: #FFFFFF; }
+.setchart .passiveinputbox input { border: 0; background: transparent; box-shadow: none; color: #1A3A5C; outline: 0 none; }
+.setchart .passiveinputbox input::placeholder { color: #8e7a9a; }
+.passiveinputbox.passiveoff { border-color: #ae9cb8; background: #e9e4ec; }
+.passiveinputbox.passiveoff small { color: #B03030; }
+.setchart .passiveinputbox.passiveoff input { color: #7b6688; }
+.dark .passiveinputbox { border-color: #835a9a; background: #3e2a4a; }
+.dark .passiveinputbox small { color: #7FD07F; }
+.dark .setchart .passiveinputbox input { color: #DDEEFF; }
+.dark .passiveinputbox.passiveoff { border-color: #584961; background: #352c3a; }
+.dark .passiveinputbox.passiveoff small { color: #F08080; }
 .setchart label, .setchart-nickname label { color: #584961; }
 .setcol-icon label { text-shadow: #e7dded 1px 1px 0, #e7dded 1px -1px 0, #e7dded -1px 1px 0, #e7dded -1px -1px 0; }
 .setdetails, .setstats { border: 1px solid #ae9cb8; box-shadow: inset 0px 1px 2px #cec4d4, 1px 1px 0 rgba(255,255,255,.6); background: #F8FBFD; color: black; }

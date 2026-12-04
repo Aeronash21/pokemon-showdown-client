@@ -1549,14 +1549,23 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 		const dex = this.dex;
 		let species = dex.species.get(this.species);
 		let abilitySet: SearchRow[] = [['header', TL`Abilities`]];
+		// PokeRogue: the passive, shown above everything else (added at the end)
+		let passiveNote: SearchRow | null = null;
 
 		if (this.formatType === 'pokerogue') {
 			const passives = BattleTeambuilderTable['pokerogue'].passives;
 			const passive = passives[species.id] || passives[this.pokeRogueID(species.id)];
-			if (passive) {
-				const off = this.set?.passive === false;
-				abilitySet.unshift(['html', `Passive: <strong>${passive.replace(/[<>&"]/g, '')}</strong>` +
-					(off ? ` <em>(turned off)</em>` : ` <small>(always active; click Passive above to turn it off)</small>`)]);
+			const off = this.set?.passive === false;
+			const esc = (text: string) => text.replace(/[<>&"]/g, '');
+			if (Dex.pokeRogueCustomPassives(this.pokeRogueFormat)) {
+				// PokeRogue AAA: the passive is typed into the Passive box (empty: its own)
+				const chosen = this.set?.passiveAbility;
+				passiveNote = ['html', `Passive: <strong>${esc(chosen || passive || 'none')}</strong>` +
+					(off ? ` <em>(turned off)</em>` : ` <small>(any ability, typed in the Passive box` +
+						(passive ? `; left empty, it's ${chosen ? `its own, ${esc(passive)}` : `its own`}` : ``) + `)</small>`)];
+			} else if (passive) {
+				passiveNote = ['html', `Passive: <strong>${esc(passive)}</strong>` +
+					(off ? ` <em>(turned off)</em>` : ` <small>(always active; click Passive above to turn it off)</small>`)];
 			}
 		}
 
@@ -1612,6 +1621,7 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 				// species is unused after this, so no need to replace
 			}
 		}
+		if (passiveNote) abilitySet.unshift(passiveNote);
 		return abilitySet;
 	}
 	filter(row: SearchRow, filters: string[][]) {

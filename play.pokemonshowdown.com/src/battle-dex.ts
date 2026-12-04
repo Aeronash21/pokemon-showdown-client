@@ -598,6 +598,11 @@ export const Dex = new class implements ModdedDex {
 	pokeRogueFormatKey(format: string) {
 		return toID(format).replace(/^gen\d+/, '');
 	}
+	/** PokeRogue AAA ('PokeRogue Custom Passives'): can each Pokémon's passive be any ability? */
+	pokeRogueCustomPassives(format: string) {
+		const table = window.BattleTeambuilderTable?.['pokerogue'];
+		return !!table?.customPassiveFormats?.[Dex.pokeRogueFormatKey(format)];
+	}
 	/**
 	 * PokeRogue formats: the dex their teambuilder uses. A Flip Stat format (Flipped
 	 * Mod) gets one whose species have their base stats reversed, as they are in its

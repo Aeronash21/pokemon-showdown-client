@@ -1274,6 +1274,9 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			starterPointLimits: {},
 			// format id without "gen9" -> 1, for formats with "Flipped Mod" (PokeRogue Flip Stat)
 			flippedFormats: {},
+			// format id without "gen9" -> 1, for formats with "PokeRogue Custom Passives" (PokeRogue AAA):
+			// the teambuilder's Passive box takes any ability
+			customPassiveFormats: {},
 			overrideTier: {},
 			tiers: [],
 			formatSlices: {},
@@ -1383,6 +1386,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				table.starterPointLimits[format.id.slice(4)] = Number(ruleTable.valueRules.get('pokeroguestarterpoints')) || 10;
 			}
 			if (ruleTable.has('flippedmod')) table.flippedFormats[format.id.slice(4)] = 1;
+			if (ruleTable.has('pokeroguecustompassives')) table.customPassiveFormats[format.id.slice(4)] = 1;
 		}
 
 		// Items: National Dex items, minus Z-Crystals (except Ultranecrozium Z), plus Max Mushrooms

@@ -1441,7 +1441,7 @@
 			buf += itemicon;
 			buf += '</div>';
 			// PokeRogue passive on/off
-			if (isPokeRogueFormat(baseFormat)) buf += '<div class="setcell setcell-passive">' + this.getPassiveToggle(set) + '</div>';
+			if (isPokeRogueFormat(baseFormat)) buf += '<div class="setcell setcell-passive">' + this.getPassiveCell(set) + '</div>';
 			buf += '<div class="setcell setcell-typeicons">';
 			var types = species.types;
 			if (types) {
@@ -2230,7 +2230,7 @@
 				this.$('.setcol-details .itemicon').css('background', 'none');
 			}
 			// PokeRogue: the passive can change with the species or item (Mega Stone, Max Mushrooms)
-			this.$('.setcell-passive').html(this.getPassiveToggle(set));
+			this.updatePassiveCell(set, this.$('.setcell-passive'));
 
 			this.updateStatGraph();
 		},
@@ -3082,6 +3082,10 @@
 		 */
 		getSetPassive: function (set) {
 			if (!set || !set.species) return null;
+			// PokeRogue AAA: a chosen passive stays the same whatever form it's in
+			if (set.passiveAbility && this.customPassives()) {
+				return { passive: set.passiveAbility, on: set.passive !== false, after: '', afterLabel: '', chosen: true };
+			}
 			var dex = this.curTeam.dex;
 			var species = dex.species.get(set.species);
 			var item = dex.items.get(set.item);
@@ -3128,6 +3132,49 @@
 			return '<button name="togglePassive" class="passivetoggle' + (info.on ? '' : ' passiveoff') + '" title="' + BattleLog.escapeHTML(title) + '">' +
 				'<small>Passive: ' + (info.on ? 'On' : 'Off') + '</small>' + BattleLog.escapeHTML(name) + '</button>';
 		},
+		/** PokeRogue AAA ('PokeRogue Custom Passives'): each Pokémon's passive can be any ability */
+		customPassives: function () {
+			return !!this.curTeam && Dex.pokeRogueCustomPassives(this.curTeam.format);
+		},
+		/**
+		 * The set chart's passive: in PokeRogue AAA a box to type any ability into
+		 * (empty: the Pokémon's own passive); elsewhere the on/off button
+		 */
+		getPassiveCell: function (set) {
+			if (!this.customPassives()) return this.getPassiveToggle(set);
+			var info = this.passiveBoxInfo(set);
+			return '<label class="passiveinputbox' + (info.on ? '' : ' passiveoff') + '" title="' + BattleLog.escapeHTML(info.title) + '">' +
+				'<small>' + info.label + '</small>' +
+				'<input type="text" name="passiveability" class="chartinput passiveinput" value="' + BattleLog.escapeHTML(set.passiveAbility || '') + '" ' +
+				'placeholder="' + BattleLog.escapeHTML(info.placeholder) + '" autocomplete="off" /></label>';
+		},
+		passiveBoxInfo: function (set) {
+			var own = this.getSetPassive($.extend({}, set, { passiveAbility: '' }));
+			var ownName = own ? own.passive + (own.after ? ' / ' + own.after : '') : '';
+			var on = set.passive !== false;
+			return {
+				on: on,
+				label: on ? 'Passive' : 'Passive: Off',
+				placeholder: ownName || '(any ability)',
+				title: 'Passive: any ability (not the same as its ability). Empty: ' +
+					(ownName ? 'its own passive, ' + ownName : 'no passive') + '.' +
+					(on ? '' : ' Switched off: turn it back on in Details.')
+			};
+		},
+		/** Update the passive cell without rebuilding the box someone may be typing in */
+		updatePassiveCell: function (set, $cell) {
+			var $box = $cell.find('.passiveinputbox');
+			if (!this.customPassives() || !$box.length) {
+				$cell.html(this.getPassiveCell(set));
+				return;
+			}
+			var info = this.passiveBoxInfo(set);
+			$box.toggleClass('passiveoff', !info.on).attr('title', info.title);
+			$box.find('small').text(info.label);
+			var $input = $box.find('input');
+			$input.attr('placeholder', info.placeholder);
+			if (!$input.is(':focus')) $input.val(set.passiveAbility || '');
+		},
 		togglePassive: function (i, button) {
 			var index = +($(button).closest('li').attr('value'));
 			var set = this.curSetList[index];
@@ -3138,7 +3185,7 @@
 				set.passive = false;
 			}
 			this.save();
-			$(button).closest('.setcell-passive').html(this.getPassiveToggle(set));
+			this.updatePassiveCell(set, $(button).closest('.setcell-passive'));
 			if (set === this.curSet && this.curChartType === 'details') this.updateDetailsForm();
 			if (set === this.curSet && this.curChartType === 'ability') this.updateChart(true);
 		},
@@ -3404,7 +3451,7 @@
 				}
 			}
 			this.$('button[name=details]').html(buf);
-			this.$('.setcell-passive').html(this.getPassiveToggle(set));
+			this.updatePassiveCell(set, this.$('.setcell-passive'));
 
 			this.save();
 			this.updatePokemonSprite();
@@ -3428,6 +3475,7 @@
 			fusion: 'pokemon',
 			item: 'item',
 			ability: 'ability',
+			passiveability: 'ability',
 			move1: 'move',
 			move2: 'move',
 			move3: 'move',
@@ -3584,6 +3632,10 @@
 					val = (id in BattleAbilities ? BattleAbilities[id].name : '');
 				}
 				break;
+			case 'passiveability':
+				// (PokeRogue AAA: empty = the Pokémon's own passive)
+				val = (id in BattleAbilities ? BattleAbilities[id].name : '');
+				break;
 			case 'item':
 				if (id in BattleMovedex && format && (format.endsWith("fortemons") || format.endsWith("biomechmons"))) {
 					val = BattleMovedex[id].name;
@@ -3726,6 +3778,16 @@
 				break;
 			case 'ability':
 				this.curSet.ability = val;
+				if (selectNext) this.$(this.$('input[name=passiveability]').length ? 'input[name=passiveability]' : 'input[name=move1]').select();
+				break;
+			case 'passiveability':
+				// PokeRogue AAA: the chosen passive (empty: the Pokémon's own)
+				if (val) {
+					this.curSet.passiveAbility = val;
+				} else {
+					delete this.curSet.passiveAbility;
+				}
+				this.updatePassiveCell(this.curSet, this.$('.setcell-passive'));
 				if (selectNext) this.$('input[name=move1]').select();
 				break;
 			case 'move1':

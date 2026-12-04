@@ -44,6 +44,8 @@ export declare namespace Teams {
 		teraType?: string;
 		/** PokeRogue formats: the passive ability is on unless this is `false` */
 		passive?: boolean;
+		/** PokeRogue AAA ('PokeRogue Custom Passives'): the passive chosen in the teambuilder (ability name) */
+		passiveAbility?: string;
 		/** PokeRogue Fusion: the second Pokémon of a DNA Splicers fusion (species name) */
 		fusion?: string;
 	}
@@ -123,15 +125,19 @@ export const Teams = new class {
 
 			if (set.pokeball || set.hpType || set.gigantamax ||
 				(set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10) || set.teraType || set.passive === false ||
-				set.fusion) {
+				set.fusion || set.passiveAbility) {
 				buf += `,${set.hpType || ''}`;
 				buf += `,${this.packName(set.pokeball || '')}`;
 				buf += `,${set.gigantamax ? 'G' : ''}`;
 				buf += `,${set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10 ? set.dynamaxLevel : ''}`;
 				buf += `,${set.teraType || ''}`;
-				if (set.passive === false || set.fusion) buf += `,${set.passive === false ? 'off' : ''}`;
+				if (set.passive === false || set.fusion || set.passiveAbility) {
+					buf += `,${set.passive === false ? 'off' : ''}`;
+				}
 				// PokeRogue Fusion: the second Pokémon
-				if (set.fusion) buf += `,${this.packName(set.fusion)}`;
+				if (set.fusion || set.passiveAbility) buf += `,${this.packName(set.fusion || '')}`;
+				// PokeRogue AAA: the chosen passive
+				if (set.passiveAbility) buf += `,${this.packName(set.passiveAbility)}`;
 			}
 		}
 
@@ -264,9 +270,9 @@ export const Teams = new class {
 			j = buf.indexOf(']', i);
 			let misc;
 			if (j < 0) {
-				if (i < buf.length) misc = buf.substring(i).split(',', 8);
+				if (i < buf.length) misc = buf.substring(i).split(',', 9);
 			} else {
-				if (i !== j) misc = buf.substring(i, j).split(',', 8);
+				if (i !== j) misc = buf.substring(i, j).split(',', 9);
 			}
 			if (misc) {
 				set.happiness = (misc[0] ? Number(misc[0]) : undefined);
@@ -277,6 +283,7 @@ export const Teams = new class {
 				set.teraType = misc[5] || undefined;
 				if (misc[6] === 'off') set.passive = false;
 				if (misc[7]) set.fusion = Dex.species.get(misc[7]).name || misc[7];
+				if (misc[8]) set.passiveAbility = Dex.abilities.get(misc[8]).name || misc[8];
 			}
 			i = j + 1;
 			if (j < 0 || i <= lastI) break;
@@ -416,6 +423,10 @@ export const Teams = new class {
 		if (set.passive === false) {
 			text += `Passive: Off\n`;
 		}
+		if (set.passiveAbility) {
+			// (a chosen passive that's switched off is "Passive: Off" and then this)
+			text += `${set.passive === false ? 'Passive Ability' : 'Passive'}: ${set.passiveAbility}\n`;
+		}
 		if (set.fusion) {
 			text += `Fusion: ${set.fusion}\n`;
 		}
@@ -515,8 +526,14 @@ export const Teams = new class {
 			set.gigantamax = true;
 		} else if (line.startsWith('Tera Type: ')) {
 			set.teraType = line.slice(11);
-		} else if (line.startsWith('Passive: ')) {
-			if (/^(off|no|false|disabled)$/i.test(line.slice(9).trim())) set.passive = false;
+		} else if (line.startsWith('Passive: ') || line.startsWith('Passive Ability: ')) {
+			// "Passive: Off", or a chosen passive ability ("Passive: Intimidate")
+			const value = line.slice(line.indexOf(':') + 1).trim();
+			if (/^(off|no|false|disabled)$/i.test(value)) {
+				set.passive = false;
+			} else if (value && !/^(on|yes|true|enabled)$/i.test(value)) {
+				set.passiveAbility = Dex.abilities.get(value).exists ? Dex.abilities.get(value).name : value;
+			}
 		} else if (line.startsWith('Fusion: ')) {
 			const fusion = line.slice(8).trim();
 			if (fusion) set.fusion = Dex.species.get(fusion).exists ? Dex.species.get(fusion).name : fusion;
