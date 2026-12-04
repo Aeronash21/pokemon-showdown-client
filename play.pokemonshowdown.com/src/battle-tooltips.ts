@@ -2248,8 +2248,9 @@ export class BattleTooltips {
 					value.reset(0);
 					value.set(0, "FAILS: target's level is higher");
 				} else if (pokemon.level > target.level && pokeRogue) {
+					// (rounded up, as PokéRogue does)
 					const bonus = 100 * (1 - target.level / pokemon.level);
-					value.set(Math.min(value.value + bonus, 100), "higher level than the target");
+					value.set(Math.min(Math.ceil(value.value + bonus), 100), "higher level than the target");
 				} else if (pokemon.level > target.level) {
 					value.set(value.value + pokemon.level - target.level, "+1% per level above target");
 				}
