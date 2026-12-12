@@ -2603,7 +2603,8 @@ export class BattleTooltips {
 			value.abilityModify(1.5, "Technician");
 		}
 		if (['psn', 'tox'].includes(pokemon.status) && move.category === 'Physical') {
-			value.abilityModify(1.5, "Toxic Boost");
+			// PokéRogue formats: 2x (Pokémon Champions Regulation M-D)
+			value.abilityModify(/PokeRogue|Chaos/.test(this.battle.tier) ? 2 : 1.5, "Toxic Boost");
 		}
 		if (['Rock', 'Ground', 'Steel'].includes(moveType) && this.battle.weather === 'sandstorm') {
 			if (value.tryAbility("Sand Force")) value.weatherModify(1.3, "Sandstorm", "Sand Force");
