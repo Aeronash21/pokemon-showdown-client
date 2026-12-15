@@ -123,6 +123,8 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 
 	/** [[moveName, ppUsed]] */
 	moveTrack: [string, PPState][] = [];
+	/** Abilities copied or given to it since it came in (Trace, Skill Swap...): not its team's to share */
+	gainedAbilities: string[] = [];
 	statusData = { sleepTurns: 0, toxicTurns: 0 };
 	timesAttacked = 0;
 
@@ -415,6 +417,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 		if (!this.baseAbility && !isNotBase) {
 			this.baseAbility = ability;
 		}
+		if (isNotBase && !this.gainedAbilities.includes(ability)) this.gainedAbilities.push(ability);
 	}
 	getBoost(boostStat: Dex.BoostStatName) {
 		let boostStatTable = {
@@ -471,6 +474,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 	}
 	clearVolatile() {
 		this.ability = this.baseAbility;
+		this.gainedAbilities = [];
 		this.boosts = {};
 		this.clearVolatiles();
 		for (let i = 0; i < this.moveTrack.length; i++) {
@@ -690,6 +694,11 @@ export class Side {
 		[id: string]: [effectName: string, levels: number, minDuration: number, maxDuration: number],
 	} = {};
 	faintCounter = 0;
+	/**
+	 * Shared Power formats (ND Shared Power, Chaos): the abilities (and Chaos passives) this team
+	 * has been seen using, i.e. the ones its Pokémon are known to share
+	 */
+	sharedPowerSeen: string[] = [];
 
 	constructor(battle: Battle, n: number) {
 		this.battle = battle;
@@ -726,6 +735,7 @@ export class Side {
 		this.clearPokemon();
 		this.sideConditions = {};
 		this.faintCounter = 0;
+		this.sharedPowerSeen = [];
 	}
 	setAvatar(avatar: string) {
 		this.avatar = avatar;
@@ -1762,6 +1772,18 @@ export class Battle {
 		}
 		this.scene.abilityActivateAnim(pokemon, effectOrName);
 		pokemon.rememberAbility(effectOrName, isNotBase);
+		if (!isNotBase) this.noteSharedPower(pokemon, effectOrName);
+	}
+	/**
+	 * Shared Power formats: a Pokémon used this ability (its own, or one its team shares), so
+	 * the team has it. (Not one it copied or was given, or one it has from Transform.)
+	 */
+	noteSharedPower(pokemon: Pokemon | null, ability: string) {
+		if (!pokemon || pokemon.volatiles['transform']) return;
+		const abilityData = Dex.abilities.get(ability);
+		if (!abilityData.exists || pokemon.gainedAbilities.includes(abilityData.name)) return;
+		const seen = pokemon.side.sharedPowerSeen;
+		if (!seen.includes(abilityData.name)) seen.push(abilityData.name);
 	}
 
 	runMinor(args: Args, kwArgs: KWArgs, nextArgs?: Args, nextKwargs?: KWArgs) {
@@ -2507,6 +2529,7 @@ export class Battle {
 			let effect = Dex.getEffect(kwArgs.from);
 			let ofpoke = this.getPokemon(kwArgs.of);
 			poke.rememberAbility(ability.name, effect.id && !kwArgs.fail);
+			if (!(effect.id && !kwArgs.fail)) this.noteSharedPower(poke, ability.name);
 
 			if (kwArgs.silent) {
 				// do nothing
@@ -2859,6 +2882,17 @@ export class Battle {
 				// PokeRogue formats: |-start|POKEMON|Passive|ABILITY
 				poke.addVolatile('passive' as ID, args[3]);
 				break;
+			case 'sharedpower':
+				// Shared Power formats: |-start|POKEMON|Shared Power|ABILITY, ABILITY...
+				// (only sent to its own team's players: the abilities it's stacking)
+				poke.addVolatile('sharedpower' as ID, args[3] || '');
+				break;
+			default:
+				// PokeRogue formats (Chaos): |-start|POKEMON|PASSIVE ABILITY|[silent] shows its passive,
+				// which its team shares in Chaos
+				if (kwArgs.silent && effect.effectType !== 'Ability' && Dex.abilities.get(args[2]).exists) {
+					this.noteSharedPower(poke, args[2]);
+				}
 			}
 			if (!(effect.id === 'typechange' && poke.terastallized) &&
 				effect.id !== 'futuresight' && effect.id !== 'doomdesire') {

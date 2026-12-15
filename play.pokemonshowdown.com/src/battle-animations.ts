@@ -2991,6 +2991,8 @@ export class PokemonSprite extends Sprite {
 				if (passive) status += `<span class="neutral">Passive:&nbsp;${passive.replace(/ /g, '&nbsp;')}</span> `;
 				continue;
 			}
+			// Shared Power formats: the abilities it's stacking are in its tooltip
+			if (i === 'sharedpower') continue;
 			status += PokemonSprite.getEffectTag(i);
 		}
 		for (let i in pokemon.turnstatuses) {

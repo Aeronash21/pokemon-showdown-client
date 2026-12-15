@@ -1073,6 +1073,11 @@ export class BattleTooltips {
 			}
 		}
 
+		// Shared Power formats (ND Shared Power, Chaos): the abilities it's stacking
+		if (clientPokemon?.isActive() && !clientPokemon.fainted && this.isSharedPowerFormat()) {
+			text += this.getSharedPowerText(clientPokemon);
+		}
+
 		// Only display when you don't also have stats
 		if (clientPokemon?.nature && !serverPokemon) {
 			const nature = TL.nature[toID(clientPokemon.nature)] || clientPokemon.nature;
@@ -3013,8 +3018,46 @@ export class BattleTooltips {
 			if (!abilityData.baseAbility && serverPokemon.baseAbility) {
 				abilityData.baseAbility = serverPokemon.baseAbility;
 			}
+			// Shared Power formats: a shared ability that activates looks like the Pokémon's own
+			// to the client, so for your own Pokémon go by the server's
+			if (this.isSharedPowerFormat() && serverPokemon.ability) {
+				abilityData.ability = serverPokemon.ability;
+				abilityData.baseAbility = serverPokemon.baseAbility || serverPokemon.ability;
+			}
 		}
 		return abilityData;
+	}
+	/** ND Shared Power and Chaos (custom formats): every ability a team has sent out is shared */
+	isSharedPowerFormat() {
+		const tier = this.battle.tier || '';
+		return tier.includes('Shared Power') || tier.startsWith('[Gen 9] Chaos');
+	}
+	/**
+	 * Shared Power formats (ND Shared Power, Chaos): the abilities an active Pokémon is stacking
+	 * on top of its own (and its passive). The players on its team are told exactly which
+	 * (|-start|POKEMON|Shared Power|...), and so are replays of finished random battles, which
+	 * show everything. A shared ability stays hidden from everyone else until it activates, so for
+	 * the other side (and spectators and other replays) this lists the abilities its team has been
+	 * seen using: the ones they know it shares. (Which of them is its own isn't always known: a
+	 * shared ability that activates looks like its own.)
+	 */
+	getSharedPowerText(pokemon: Pokemon) {
+		const esc = (str: string) => str.replace(/[<>&"]/g, '');
+		const stacked = String(pokemon.volatiles['sharedpower']?.[1] || '');
+		if (stacked) return `<p><small>Stacked abilities:</small> ${esc(stacked)}</p>`;
+		const side = pokemon.side;
+		const mySide = this.battle.myPokemon ? this.battle.mySide : null;
+		// (its own team: nothing stacked yet)
+		if (mySide && (side === mySide || side === mySide.ally)) return '';
+
+		// (as on the server: Trace is never shared; outside AG and Chaos neither are these)
+		const isAG = ['gen9ndsharedpowerag', 'gen9chaos'].includes(toID(this.battle.tier));
+		const notShared = ['trace', ...(isAG ? [] : ['shadowtag', 'arenatrap', 'simple', 'moody'])];
+		const seen = [...side.sharedPowerSeen, ...(side.ally?.sharedPowerSeen || [])].filter(
+			(name, i, all) => all.indexOf(name) === i && !notShared.includes(toID(name))
+		);
+		if (!seen.length) return '';
+		return `<p><small>Team's shared abilities (seen so far):</small> ${esc(seen.join(', '))}</p>`;
 	}
 	getPokemonAbilityText(
 		clientPokemon: Pokemon | null,
