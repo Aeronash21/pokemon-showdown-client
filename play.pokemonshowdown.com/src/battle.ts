@@ -125,6 +125,8 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 	moveTrack: [string, PPState][] = [];
 	/** Abilities copied or given to it since it came in (Trace, Skill Swap...): not its team's to share */
 	gainedAbilities: string[] = [];
+	/** PokeRogue formats: its passive, once it has come in with it (kept when it switches out) */
+	knownPassive = '';
 	statusData = { sleepTurns: 0, toxicTurns: 0 };
 	timesAttacked = 0;
 
@@ -2888,10 +2890,18 @@ export class Battle {
 				poke.addVolatile('sharedpower' as ID, args[3] || '');
 				break;
 			default:
-				// PokeRogue formats (Chaos): |-start|POKEMON|PASSIVE ABILITY|[silent] shows its passive,
-				// which its team shares in Chaos
+				// PokeRogue formats: |-start|POKEMON|ABILITY|[silent] is its passive (named after the
+				// ability, so other clients show it as one). It goes in the tooltip, not the HP bar.
 				if (kwArgs.silent && effect.effectType !== 'Ability' && Dex.abilities.get(args[2]).exists) {
-					this.noteSharedPower(poke, args[2]);
+					const passive = Dex.abilities.get(args[2]).name;
+					poke.addVolatile('passive' as ID, passive);
+					// (not one it copied with Transform)
+					if (!poke.volatiles['transform']) poke.knownPassive = passive;
+					// (Chaos: its team shares it)
+					this.noteSharedPower(poke, passive);
+					this.scene.updateStatbar(poke);
+					this.log(args, kwArgs);
+					return;
 				}
 			}
 			if (!(effect.id === 'typechange' && poke.terastallized) &&
@@ -2907,6 +2917,11 @@ export class Battle {
 			let effect = Dex.getEffect(args[2]);
 			let fromeffect = Dex.getEffect(kwArgs.from);
 			poke.removeVolatile(effect.id);
+			// PokeRogue formats: |-end|POKEMON|ABILITY|[silent], its passive going away (a foe's
+			// Neutralizing Gas, a form change...)
+			if (kwArgs.silent && toID(poke.volatiles['passive']?.[1]) === effect.id) {
+				poke.removeVolatile('passive' as ID);
+			}
 
 			if (kwArgs.silent && !(effect.id === 'protosynthesis' || effect.id === 'quarkdrive')) {
 				// do nothing

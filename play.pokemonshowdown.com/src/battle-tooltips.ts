@@ -1062,15 +1062,7 @@ export class BattleTooltips {
 
 		// PokeRogue formats (and Chaos): the passive ability
 		if (this.battle.tier?.includes('PokeRogue') || this.battle.tier?.startsWith('[Gen 9] Chaos')) {
-			let passive = '';
-			if (serverPokemon && 'passive' in serverPokemon) {
-				passive = (serverPokemon as any).passive || '';
-			} else if (clientPokemon?.volatiles.passive) {
-				passive = clientPokemon.volatiles.passive[1];
-			}
-			if (passive) {
-				text += `<p><small>Passive:</small> ${String(passive).replace(/[<>&"]/g, '')}</p>`;
-			}
+			text += this.getPassiveText(clientPokemon, serverPokemon);
 		}
 
 		// Shared Power formats (ND Shared Power, Chaos): the abilities it's stacking
@@ -3026,6 +3018,51 @@ export class BattleTooltips {
 			}
 		}
 		return abilityData;
+	}
+	/**
+	 * PokeRogue formats (and Chaos): a Pokémon's passive. Your own come from the server; others'
+	 * from the battle (it's shown when the Pokémon comes in: |-start|POKEMON|ABILITY|[silent]).
+	 * Before then, it's the one its species has: "likely", as its player can turn it off (and
+	 * not where it can be any ability: PokeRogue AAA, randomizers).
+	 */
+	getPassiveText(clientPokemon: Pokemon | null, serverPokemon?: ServerPokemon | null) {
+		let passive = '';
+		let note = '';
+		if (serverPokemon && 'passive' in serverPokemon) {
+			passive = (serverPokemon as any).passive || '';
+		} else if (clientPokemon?.volatiles.passive) {
+			passive = clientPokemon.volatiles.passive[1];
+		} else if (clientPokemon?.knownPassive) {
+			passive = clientPokemon.knownPassive;
+			// (on the field without it: a foe's Neutralizing Gas)
+			if (clientPokemon.isActive()) note = 'suppressed';
+		} else if (clientPokemon && !clientPokemon.isActive()) {
+			const mySide = this.battle.myPokemon ? this.battle.mySide : null;
+			const isMine = mySide && (clientPokemon.side === mySide || clientPokemon.side === mySide.ally);
+			const anyAbility = toID(this.battle.tier).includes('randomizer') ||
+				Dex.pokeRogueCustomPassives(this.battle.tier);
+			if (!isMine && !anyAbility) {
+				passive = this.getSpeciesPassive(clientPokemon);
+				note = 'likely';
+			}
+		}
+		if (!passive) return '';
+		passive = String(passive).replace(/[<>&"]/g, '');
+		return `<p><small>Passive:</small> ${passive}${note ? ` <small>(${note})</small>` : ''}</p>`;
+	}
+	/** PokeRogue formats: the passive a Pokémon's species (or the form it comes from) has. */
+	getSpeciesPassive(pokemon: Pokemon) {
+		const passives = window.BattleTeambuilderTable?.['pokerogue']?.passives;
+		if (!passives) return '';
+		let species = this.battle.dex.species.get(pokemon.getSpeciesForme());
+		for (let i = 0; species.exists && i < 4; i++) {
+			if (passives[species.id]) return passives[species.id] as string;
+			const from = species.battleOnly || species.changesFrom || species.baseSpecies;
+			const next = this.battle.dex.species.get(Array.isArray(from) ? from[0] : from);
+			if (!next.exists || next.id === species.id) break;
+			species = next;
+		}
+		return '';
 	}
 	/** ND Shared Power and Chaos (custom formats): every ability a team has sent out is shared */
 	isSharedPowerFormat() {
