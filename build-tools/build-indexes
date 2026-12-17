@@ -1280,8 +1280,6 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			overrideTier: {},
 			tiers: [],
 			formatSlices: {},
-			// species the teambuilder's "Fused with" box lists (PokeRogue Fusion), in tiers like `tiers`
-			fusionTiers: [],
 			metagameBans: {},
 			items: [],
 			// Chaos (server mod `chaos`: PokeRogue + Mix and Mega + Shared Power): every Z-Crystal too
@@ -1357,35 +1355,18 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			if (!tierTable[tier]) tierTable[tier] = [];
 			tierTable[tier].push(species.id);
 		}
-		const addTiers = (tiers, byTier, slices) => {
-			for (const tier of ["AG", "Uber", "OU", "(OU)", "UUBL", "UU", "RUBL", "RU", "NFE", "LC"]) {
-				if (!byTier[tier]) continue;
-				if (slices) slices[tier] = tiers.length;
-				if (tier.startsWith('(')) {
-					tiers.push(['header', tier.slice(1, -1) + " by technicality"]);
-				} else if (tier === 'NFE') {
-					tiers.push(['header', "NFEs not in a higher tier"]);
-				} else {
-					tiers.push(['header', tier]);
-				}
-				tiers.push(...byTier[tier]);
+		for (const tier of ["AG", "Uber", "OU", "(OU)", "UUBL", "UU", "RUBL", "RU", "NFE", "LC"]) {
+			if (!tierTable[tier]) continue;
+			table.formatSlices[tier] = table.tiers.length;
+			if (tier.startsWith('(')) {
+				table.tiers.push(['header', tier.slice(1, -1) + " by technicality"]);
+			} else if (tier === 'NFE') {
+				table.tiers.push(['header', "NFEs not in a higher tier"]);
+			} else {
+				table.tiers.push(['header', tier]);
 			}
-		};
-		addTiers(table.tiers, tierTable, table.formatSlices);
-
-		// The teambuilder's "Fused with" box (PokeRogue Fusion): any form but a Mega, Primal or
-		// Gigantamax one, including forms only reached in battle (server: isUnfusableForm in
-		// data/mods/pokerogue/rulesets.ts)
-		const fusionTierTable = {};
-		for (const species of prSpecies) {
-			if (species.isCosmeticForme || species.forme.includes('Totem')) continue;
-			if (species.isMega || species.isPrimal || species.forme.includes('Mega') || species.name.endsWith('-Gmax')) continue;
-			const tier = table.overrideTier[species.id];
-			if (!fusionTierTable[tier]) fusionTierTable[tier] = [];
-			fusionTierTable[tier].push(species.id);
+			table.tiers.push(...tierTable[tier]);
 		}
-		table.fusionTiers = [];
-		addTiers(table.fusionTiers, fusionTierTable);
 
 		// Pokemon each PokeRogue / Chaos format bans (keyed by format id without "gen9")
 		for (const format of Dex.formats.all()) {

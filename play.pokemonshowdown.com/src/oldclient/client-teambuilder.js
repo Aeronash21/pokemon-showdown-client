@@ -1369,7 +1369,7 @@
 			buf += '</div>';
 			// PokeRogue Fusion: the second Pokémon (DNA Splicers)
 			if (isFusionFormat(baseFormat)) {
-				buf += '<div class="setchart-nickname setchart-fusion" title="The second Pok&eacute;mon of the fusion (required; not the same Pok&eacute;mon; any form but a Mega, Primal or Gigantamax one): its secondary type and ability, the average of both base stats, and either one\'s moves">';
+				buf += '<div class="setchart-nickname setchart-fusion" title="The second Pok&eacute;mon of the fusion (required; not the same Pok&eacute;mon): its secondary type and ability, the average of both base stats, and either one\'s moves">';
 				buf += '<label>Fused with</label><input type="text" name="fusion" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.fusion || '') + '" placeholder="(required)" autocomplete="off" />';
 				buf += '</div>';
 			}
@@ -2360,8 +2360,6 @@
 					this.$chart.scrollTop(0);
 				}
 				this.search.$inputEl = $inputEl;
-				// (PokeRogue Fusion: the "Fused with" box lists the forms a fusion's second Pokémon can be)
-				this.search.engine.fusionPartner = (this.curChartName === 'fusion');
 				this.search.setType(type, this.curTeam.format || 'gen9', this.curSet, cur);
 				this.qInitial = q;
 				this.search.qName = this.curChartName;
