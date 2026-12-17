@@ -41,6 +41,8 @@ export class DexSearch {
 	dex: ModdedDex = Dex;
 
 	typedSearch: BattleTypedSearch<SearchType> | null = null;
+	/** PokeRogue Fusion: searching for a fusion's second Pokémon (the teambuilder's "Fused with" box) */
+	fusionPartner = false;
 
 	results: SearchRow[] | null = null;
 	prependResults: SearchRow[] | null = null;
@@ -208,6 +210,7 @@ export class DexSearch {
 			this.sortCol = null;
 		}
 		this.typedSearch = this.getTypedSearch(searchType, format, speciesOrSet);
+		if (this.typedSearch) this.typedSearch.fusionPartner = this.fusionPartner;
 		this.numAbilityCols = 0;
 		// (PokeRogue Starter Points formats: the first column is the starter cost)
 		this.firstPokemonColumn = this.typedSearch?.starterPoints ? 'Cost' : 'Number';
@@ -695,6 +698,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	 * fusion's ability is one of its abilities.
 	 */
 	fusion = '' as ID;
+	/** PokeRogue Fusion: this is the teambuilder's "Fused with" box (set by DexSearch) */
+	fusionPartner = false;
 
 	/**
 	 * Cached copy of what the results list would be with only base filters
@@ -1438,17 +1443,24 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 	/** PokeRogue: every PokeRogue Pokemon by tier, minus the format's bans. */
 	getPokeRogueResults(): SearchRow[] {
 		const table = BattleTeambuilderTable['pokerogue'];
-		if (!table.tierSet) {
-			table.tierSet = table.tiers.map((r: any) => {
+		// (PokeRogue Fusion's "Fused with" box: the forms that can be a fusion's second Pokémon)
+		const fusion = this.fusionPartner && !!(table.fusionTiers || table.fusionTierSet);
+		const setKey = fusion ? 'fusionTierSet' : 'tierSet';
+		const listKey = fusion ? 'fusionTiers' : 'tiers';
+		if (!table[setKey]) {
+			table[setKey] = table[listKey].map((r: any) => {
 				if (typeof r === 'string') return ['pokemon', r];
 				return [r[0], r[1]];
 			});
-			table.tiers = null;
+			table[listKey] = null;
 		}
 		const bans: { [id: string]: 1 } = table.metagameBans?.[this.pokeRogueFormat] || {};
+		// (a Pokémon can't be fused with itself, or another form of itself)
+		const ownBase = fusion && this.species ? this.dex.species.get(this.species).baseSpecies : '';
 		const results: SearchRow[] = [];
-		for (const row of table.tierSet as SearchRow[]) {
+		for (const row of table[setKey] as SearchRow[]) {
 			if (row[0] === 'pokemon' && row[1] in bans) continue;
+			if (ownBase && row[0] === 'pokemon' && this.dex.species.get(row[1]).baseSpecies === ownBase) continue;
 			if (row[0] === 'header' && results.length && results[results.length - 1][0] === 'header') results.pop();
 			results.push(row);
 		}
