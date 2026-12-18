@@ -684,6 +684,12 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		'champions' | 'natdexchampions' | 'pokerogue' | null = null;
 	isDoubles = false;
 	/**
+	 * Champions formats: the teambuilder table they use. PokeRogue Champions
+	 * (`championspokerogue`: Champions Reg M-D plus PokéRogue passives and egg
+	 * moves) has its own.
+	 */
+	championsTable: 'champions' | 'championspokerogue' = 'champions';
+	/**
 	 * PokeRogue formats: the format id without "gen9" (e.g. `pokerogueou`), for its banlist.
 	 * Chaos (`chaos`: PokeRogue + Mix and Mega + Shared Power) uses PokeRogue's Pokemon too.
 	 */
@@ -766,8 +772,12 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		}
 		if (format.includes('champions')) {
 			this.formatType = 'champions';
-			this.dex = Dex.mod('champions' as ID);
+			if (format.includes('pokerogue') && BattleTeambuilderTable?.['championspokerogue']) {
+				this.championsTable = 'championspokerogue';
+			}
+			this.dex = Dex.mod(this.championsTable as ID);
 			format = format.slice(9) as ID;
+			if (format.startsWith('pokerogue')) format = format.slice(9) as ID;
 			if (format.startsWith('natdex') || format.startsWith('nationaldex')) this.formatType = 'natdexchampions';
 			if (format.startsWith('natdex')) format = format.slice(6) as ID;
 			if (format.startsWith('nationaldex')) format = format.slice(11) as ID;
@@ -947,7 +957,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (this.formatType === 'bw1') table = table['gen5bw1'];
 		if (this.formatType === 'rs') table = table['gen3rs'];
 		if (this.formatType === 'frlg') table = table['gen3frlg'];
-		if (this.formatType === 'champions') table = table['champions'];
+		if (this.formatType === 'champions') table = table[this.championsTable];
 		if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
 		if (speciesid in table.learnsets) return speciesid;
 		const species = this.dex.species.get(speciesid);
@@ -991,10 +1001,20 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	 * ability also finds the Pokemon that have it as their passive.)
 	 */
 	hasPokeRoguePassive(species: Dex.Species, ability: string) {
-		if (this.formatType !== 'pokerogue' || !species.exists) return false;
+		if (!species.exists) return false;
+		if (this.championsTable === 'championspokerogue') {
+			const passive = this.championsPokeRoguePassive(species);
+			return !!passive && toID(passive) === toID(ability);
+		}
+		if (this.formatType !== 'pokerogue') return false;
 		const passives = BattleTeambuilderTable['pokerogue'].passives;
 		const passive = passives[species.id] || passives[this.pokeRogueID(species.id)];
 		return !!passive && toID(passive) === toID(ability);
+	}
+	/** PokeRogue Champions: a species' PokéRogue passive (a form without one: its base species') */
+	championsPokeRoguePassive(species: Dex.Species): string {
+		const passives = BattleTeambuilderTable['championspokerogue'].passives;
+		return passives[species.id] || passives[toID(species.baseSpecies)] || '';
 	}
 	/**
 	 * PokeRogue: the species id whose PokeRogue data (move list, egg moves,
@@ -1082,7 +1102,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			if (this.formatType === 'bw1') table = table['gen5bw1'];
 			if (this.formatType === 'rs') table = table['gen3rs'];
 			if (this.formatType === 'frlg') table = table['gen3frlg'];
-			if (this.formatType === 'champions') table = table['champions'];
+			if (this.formatType === 'champions') table = table[this.championsTable];
 			if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
 			let learnset = table.learnsets[learnsetid];
 			const eggMovesOnly = this.eggMovesOnly(learnsetid, speciesid);
@@ -1119,7 +1139,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType === 'svdlc1doubles' ? 'gen9dlc1doubles' :
 			this.formatType === 'natdex' ? `gen${gen}natdex` :
 			this.formatType === 'stadium' ? `gen${gen}stadium${gen > 1 ? gen : ''}` :
-			this.formatType === 'champions' ? `champions` :
+			this.formatType === 'champions' ? this.championsTable :
 			this.formatType === 'natdexchampions' ? `natdexchampions` :
 			this.formatType === 'pokerogue' ? `pokerogue` :
 			`gen${gen}`;
@@ -1223,7 +1243,7 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 		if ((format.endsWith('cap') || format.endsWith('caplc')) && dex.gen < 9) {
 			table = table[`gen${dex.gen}`];
 		} else if (this.formatType === 'champions') {
-			table = table[`champions`];
+			table = table[this.championsTable];
 		} else if (this.formatType === 'natdexchampions') {
 			table = table[`natdexchampions`];
 		} else if (isVGCOrBS) {
@@ -1579,6 +1599,13 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 				passiveNote = ['html', `Passive: <strong>${esc(passive)}</strong>` +
 					(off ? ` <em>(turned off)</em>` : ` <small>(always active; click Passive above to turn it off)</small>`)];
 			}
+		} else if (this.championsTable === 'championspokerogue') {
+			const passive = this.championsPokeRoguePassive(species);
+			if (passive) {
+				passiveNote = ['html', `Passive: <strong>${passive.replace(/[<>&"]/g, '')}</strong>` +
+					(this.set?.passive === false ? ` <em>(turned off)</em>` :
+						` <small>(always active; click Passive above to turn it off)</small>`)];
+			}
 		}
 
 		const fusion = this.fusion ? dex.species.get(this.fusion) : null;
@@ -1675,7 +1702,7 @@ class BattleItemSearch extends BattleTypedSearch<'item'> {
 		} else if (this.formatType === 'metronome') {
 			table = table[`gen${this.dex.gen}metronome`];
 		} else if (this.formatType === 'champions') {
-			table = table[`champions`];
+			table = table[this.championsTable];
 		} else if (this.formatType === 'natdexchampions') {
 			table = table[`natdexchampions`];
 		} else if (this.formatType === 'pokerogue') {
@@ -2144,7 +2171,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		if (this.formatType === 'bw1') lsetTable = lsetTable['gen5bw1'];
 		if (this.formatType === 'rs') lsetTable = lsetTable['gen3rs'];
 		if (this.formatType === 'frlg') lsetTable = lsetTable['gen3frlg'];
-		if (this.formatType === 'champions') lsetTable = lsetTable['champions'];
+		if (this.formatType === 'champions') lsetTable = lsetTable[this.championsTable];
 		if (this.formatType === 'natdexchampions') lsetTable = lsetTable['natdexchampions'];
 		if (this.formatType?.startsWith('ssdlc1')) lsetTable = lsetTable['gen8dlc1'];
 		if (this.formatType?.startsWith('predlc')) lsetTable = lsetTable['gen9predlc'];
@@ -2276,6 +2303,20 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		moves.sort();
 		sketchMoves.sort();
 
+		// PokeRogue Champions: the PokéRogue egg moves it gets on top of its Champions moves, first
+		let eggMoveRows: SearchRow[] = [];
+		if (this.championsTable === 'championspokerogue') {
+			const eggMoves = BattleTeambuilderTable['championspokerogue'].eggMoves;
+			const ids = new Set<string>();
+			for (let lsetid = this.firstLearnsetid(species.id); lsetid; lsetid = this.nextLearnsetid(lsetid, species.id, true)) {
+				for (const id of eggMoves[lsetid] || []) if (moves.includes(id)) ids.add(id);
+			}
+			if (ids.size) {
+				eggMoveRows = [['header', `Pok\u00e9Rogue egg moves`], ...[...ids].sort().map(id => ['move', id as ID] as SearchRow)];
+				moves = moves.filter(id => !ids.has(id));
+			}
+		}
+
 		let usableMoves: SearchRow[] = [];
 		let uselessMoves: SearchRow[] = [];
 		for (const id of moves) {
@@ -2300,7 +2341,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 				uselessMoves.push(['move', id as ID]);
 			}
 		}
-		return [...usableMoves, ...uselessMoves];
+		return [...eggMoveRows, ...usableMoves, ...uselessMoves];
 	}
 	filter(row: SearchRow, filters: string[][]) {
 		if (!filters) return true;

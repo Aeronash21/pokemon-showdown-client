@@ -1484,8 +1484,10 @@ export class ModdedDex {
 	constructor(modid: ID) {
 		this.modid = modid;
 		let gen = parseInt(modid.charAt(3), 10);
-		if (this.modid === 'champions' || this.modid === 'pokerogue') gen = 9;
-		if ((modid !== 'champions' && modid !== 'pokerogue' && !modid.startsWith('gen')) || !gen) {
+		// (championspokerogue: PokeRogue Champions, Champions Reg M-D + PokéRogue passives and egg moves)
+		const gen9Mods = ['champions', 'pokerogue', 'championspokerogue'];
+		if (gen9Mods.includes(this.modid)) gen = 9;
+		if ((!gen9Mods.includes(modid) && !modid.startsWith('gen')) || !gen) {
 			throw new Error("Unsupported modid");
 		}
 		this.gen = gen;

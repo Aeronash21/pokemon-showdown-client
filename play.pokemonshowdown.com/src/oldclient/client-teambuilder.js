@@ -24,6 +24,14 @@
 		return !!format && (format.includes('pokerogue') || /^(gen9)?chaos/.test(format));
 	}
 	/**
+	 * PokeRogue Champions (BSS / VGC Reg M-D): a Champions format (stat points,
+	 * no Tera) with PokéRogue passives and egg moves; its own teambuilder table.
+	 */
+	function pokeRogueChampionsTable(format) {
+		if (!format || !format.includes('champions') || !format.includes('pokerogue')) return null;
+		return (window.BattleTeambuilderTable && BattleTeambuilderTable.championspokerogue) || null;
+	}
+	/**
 	 * [Gen 9] PokeRogue Boss Battle: a team for it is either a Boss team (one
 	 * Pokémon: capacity 1) or a Challenger team (up to 6).
 	 */
@@ -71,6 +79,7 @@
 				if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
 					this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 				}
+				if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
 				Storage.activeSetList = this.curSetList;
 			}
 		},
@@ -803,6 +812,7 @@
 			if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
 				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
+			if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
 			Storage.activeSetList = this.curSetList = Storage.unpackTeam(this.curTeam.team);
 			this.curTeamIndex = i;
 			this.update();
@@ -1703,6 +1713,7 @@
 			if (isPokeRogueFormat(this.curTeam.format) && window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue) {
 				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
+			if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
 			this.save();
 			if (this.curTeam.gen === 5 && !Dex.loadedSpriteData['bw']) Dex.loadSpriteData('bw');
 			this.update();
@@ -3067,6 +3078,7 @@
 		getPokeRoguePassive: function (speciesName) {
 			var table = window.BattleTeambuilderTable && BattleTeambuilderTable.pokerogue;
 			if (!table || !this.curTeam || !isPokeRogueFormat(this.curTeam.format)) return '';
+			table = pokeRogueChampionsTable(this.curTeam.format) || table;
 			var species = this.curTeam.dex.species.get(speciesName);
 			for (var i = 0; species.exists && i < 4; i++) {
 				if (table.passives[species.id]) return table.passives[species.id];

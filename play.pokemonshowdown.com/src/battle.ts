@@ -3641,6 +3641,11 @@ export class Battle {
 				window.BattleTeambuilderTable?.['pokerogue']) {
 				this.dex = Dex.mod('pokerogue' as ID);
 			}
+			// PokeRogue Champions: Champions Reg M-D + PokéRogue passives and egg moves
+			if (this.tier.includes('Champions') && this.tier.includes('PokeRogue') &&
+				window.BattleTeambuilderTable?.['championspokerogue']) {
+				this.dex = Dex.mod('championspokerogue' as ID);
+			}
 			this.log(args);
 			break;
 		}

@@ -1421,6 +1421,87 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		}
 	}
 
+	//
+	// PokeRogue Champions (server mod `championspokerogue`: Pokémon Champions Reg M-D, plus
+	// PokéRogue passives and PokéRogue egg moves). The teambuilder uses it as a Champions
+	// format (stat points, no Tera) with this table instead of the `champions` one.
+	//
+
+	if (BattleTeambuilderTable['pokerogue'] && BattleTeambuilderTable['champions'] &&
+		fs.existsSync('caches/pokemon-showdown/dist/data/mods/championspokerogue/scripts.js')) {
+		const cprDex = Dex.mod('championspokerogue');
+		const mdDex = Dex.mod('championsregmd');
+		const table = {
+			// species id -> move id -> '9a': its Champions moves and its PokéRogue egg moves
+			learnsets: {},
+			// species id -> the PokéRogue egg moves it gets on top of its Champions moves
+			eggMoves: {},
+			// species id -> its PokéRogue passive (the server's species.passive)
+			passives: {},
+			tiers: [],
+			items: [],
+			overrideTier: {},
+			formatSlices: {},
+		};
+		BattleTeambuilderTable['championspokerogue'] = table;
+
+		const legal = Object.keys(cprDex.data.Pokedex).sort()
+			.map(id => cprDex.species.get(id))
+			.filter(species => !species.isNonstandard && species.tier !== 'Illegal');
+		const tierTable = {};
+		for (const species of legal) {
+			if (species.passive) table.passives[species.id] = species.passive;
+			table.overrideTier[species.id] = species.tier;
+			// (as the other tier lists: no cosmetic or in-battle forms)
+			if (species.forme && (
+				['Aegislash', 'Castform', 'Cherrim', 'Cramorant', 'Eiscue', 'Meloetta', 'Mimikyu', 'Minior', 'Morpeko',
+					'Wishiwashi'].includes(species.baseSpecies) || species.forme.includes('Totem') ||
+				species.forme.includes('Zen') || (species.baseSpecies === 'Ogerpon' && species.forme.includes('Tera')) ||
+				species.isCosmeticForme
+			)) continue;
+			if (!tierTable[species.tier]) tierTable[species.tier] = [];
+			tierTable[species.tier].push(species.id);
+		}
+		const tierOrder = ["Uber", "OU", "(OU)", "UUBL", "UU", "RUBL", "RU", "NUBL", "NU", "PUBL", "PU", "NFE", "LC"];
+		// (then any other tier, so no legal Pokémon is missing)
+		for (const tier of [...tierOrder, ...Object.keys(tierTable).filter(tier => !tierOrder.includes(tier))]) {
+			if (!tierTable[tier]) continue;
+			table.formatSlices[tier] = table.tiers.length;
+			table.tiers.push(['header', tier.startsWith('(') ? tier.slice(1, -1) + " by technicality" :
+				tier === 'NFE' ? "NFEs not in a higher tier" : tier]);
+			table.tiers.push(...tierTable[tier]);
+		}
+
+		for (const id in cprDex.data.Learnsets) {
+			const species = cprDex.species.get(id);
+			if (species.isNonstandard) continue;
+			const learnset = cprDex.data.Learnsets[id].learnset;
+			if (!learnset) continue;
+			const mdLearnset = mdDex.data.Learnsets[id]?.learnset || {};
+			table.learnsets[id] = {};
+			for (const moveid in learnset) {
+				table.learnsets[id][moveid] = '9a';
+				if (learnset[moveid].includes('9E') && !(mdLearnset[moveid] || []).includes('9E')) {
+					(table.eggMoves[id] ||= []).push(moveid);
+				}
+			}
+		}
+
+		// Items: the Champions list, with Reg M-D's changes
+		const listed = new Set();
+		for (const row of BattleTeambuilderTable['champions'].items) {
+			if (typeof row === 'string') {
+				listed.add(row);
+				if (cprDex.items.get(row).isNonstandard) continue;
+			}
+			table.items.push(row);
+		}
+		const specificAt = table.items.findIndex(row => Array.isArray(row) && row[1] === "Pok\u00e9mon-specific items");
+		const added = Object.keys(cprDex.data.Items).sort()
+			.filter(id => !listed.has(id) && !cprDex.items.get(id).isNonstandard && cprDex.items.get(id).megaStone);
+		if (added.length) table.items.splice(specificAt + 1, 0, ...added);
+	}
+
 	// Client relevant data that should be overridden by past gens and mods
 	const overrideSpeciesKeys = [
 		'abilities', 'baseStats', 'cosmeticFormes', 'isNonstandard', 'requiredItems', 'types', 'unreleasedHidden',
@@ -1521,6 +1602,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	for (const mod of [
 		'gen3rs', 'gen3frlg', 'gen5bw1', 'gen7letsgo', 'gen8bdsp', 'gen9ssb', 'champions',
 		...(BattleTeambuilderTable['pokerogue'] ? ['pokerogue'] : []),
+		...(BattleTeambuilderTable['championspokerogue'] ? ['championspokerogue'] : []),
 	]) {
 		const modDex = Dex.mod(mod);
 		const modData = modDex.data;
