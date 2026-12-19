@@ -412,9 +412,13 @@ License: GPLv2
 	max-width: 80px;
 	max-height: 80px;
 }
-/* a custom avatar bigger than 80×80 (drawn large; Dex.hdAvatarClass): scaled down smoothly into 80×80 */
+/* a custom avatar bigger than 80×80 (drawn large; Dex.hdAvatarClass): scaled down smoothly into 80×80,
+   keeping its shape (80 high, or 80 wide if it's wider than tall) */
 .trainer div.trainersprite.hdavatar {
-	background-size: 80px 80px;
+	background-size: auto 80px;
+}
+.trainer div.trainersprite.hdavatar.hdwide {
+	background-size: 80px auto;
 }
 .bigteams .trainer div.trainersprite.hdavatar {
 	background-size: contain;

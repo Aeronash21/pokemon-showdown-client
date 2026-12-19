@@ -2833,7 +2833,7 @@ function toId() {
 				// (a big custom avatar: scaled down smoothly)
 				var avatarUrl = Dex.resolveAvatar(avatar);
 				var hdavatar = Dex.hdAvatarClass(avatarUrl, function () {
-					$('img.trainersprite').filter(function () { return this.getAttribute('src') === avatarUrl; }).addClass('hdavatar');
+					$('img.trainersprite').filter(function () { return this.getAttribute('src') === avatarUrl; }).addClass(Dex.hdAvatarClass(avatarUrl).trim());
 				});
 				buf += '<img class="trainersprite' + (userid === ownUserid ? ' yours' : '') + hdavatar + '" src="' + avatarUrl + '" />';
 			}

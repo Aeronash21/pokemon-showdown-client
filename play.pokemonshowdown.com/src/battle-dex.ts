@@ -673,17 +673,17 @@ export const Dex = new class implements ModdedDex {
 		return typeof cost === 'number' ? cost : null;
 	}
 
-	/** Avatar URL -> whether it's bigger than 80×80 (true/false once loaded; callbacks while loading) */
-	hdAvatars: { [url: string]: boolean | (() => void)[] } = {};
+	/** Avatar URL -> its classes once loaded (' hdavatar...' if it's bigger than 80×80, or ''); callbacks while loading */
+	hdAvatars: { [url: string]: string | (() => void)[] } = {};
 	/**
 	 * ' hdavatar' if the avatar at this URL is a custom one bigger than 80×80 (drawn large), which the CSS then scales
-	 * down smoothly into the usual 80×80 (it only suits 80×80 sprites otherwise); '' if not, or not loaded yet: then
-	 * it loads the image, and calls `onHD` if it's big, to render it again.
+	 * down smoothly into the usual 80×80, keeping its shape (' hdwide' too if it's wider than tall: 80 wide, not 80
+	 * high); '' if not, or not loaded yet: then it loads the image, and calls `onHD` if it's big, to render it again.
 	 */
 	hdAvatarClass(url: string, onHD?: () => void): string {
 		const known = this.hdAvatars[url];
-		if (known === true) return ' hdavatar';
-		if (known === false || typeof Image === 'undefined') return '';
+		if (typeof known === 'string') return known;
+		if (typeof Image === 'undefined') return '';
 		if (known) {
 			if (onHD) known.push(onHD);
 			return '';
@@ -693,11 +693,11 @@ export const Dex = new class implements ModdedDex {
 		const img = new Image();
 		img.onload = () => {
 			const isHD = img.naturalWidth > 80 || img.naturalHeight > 80;
-			this.hdAvatars[url] = isHD;
+			this.hdAvatars[url] = isHD ? ' hdavatar' + (img.naturalWidth > img.naturalHeight ? ' hdwide' : '') : '';
 			if (isHD) for (const callback of callbacks) callback();
 		};
 		img.onerror = () => {
-			this.hdAvatars[url] = false;
+			this.hdAvatars[url] = '';
 		};
 		img.src = url;
 		return '';
