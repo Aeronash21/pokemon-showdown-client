@@ -670,6 +670,10 @@ export class BattleChoiceBuilder {
 					request.chosenTeamSize = chosenTeamSize;
 				}
 			}
+			// (this player's own count, when it differs: a PokeRogue Boss Battle's boss picks 1)
+			if (request.maxChosenTeamSize && request.maxChosenTeamSize <= request.side.pokemon.length) {
+				request.chosenTeamSize = request.maxChosenTeamSize;
+			}
 		}
 		request.targetable ||= battle.mySide.active.length > 1;
 

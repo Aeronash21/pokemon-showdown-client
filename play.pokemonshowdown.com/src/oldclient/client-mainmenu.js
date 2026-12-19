@@ -1580,7 +1580,7 @@
 						if (isFormatTeam(teams[i])) {
 							var selected = (i === curTeam);
 							if (!this.folderToggleOn) {
-								bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
+								bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 || teams[i].capacity === 3 ? ' <em>(Boss)</em>' : '') + '</button></li>';
 								count++;
 								if (count % bufBoundary === 0 && curBuf < 4) curBuf++;
 							} else {
@@ -1610,7 +1610,7 @@
 								if (count % bufBoundary === 0 && curBuf < 4) curBuf++;
 								for (var j = 0; j < folderData.length; j++) {
 									var selected = (folderData[j].id === curTeam);
-									bufs[curBuf] += '<li><button name="selectTeam" value="' + folders[key][j].id + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(folderData[j].name) + (folderData[j].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
+									bufs[curBuf] += '<li><button name="selectTeam" value="' + folders[key][j].id + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(folderData[j].name) + (folderData[j].capacity === 1 || folderData[j].capacity === 3 ? ' <em>(Boss)</em>' : '') + '</button></li>';
 									count++;
 									if (count % bufBoundary === 0 && curBuf < 4) curBuf++;
 								}
@@ -1639,7 +1639,7 @@
 								if (isFormatTeam(teams[i])) {
 									var selected = (i === curTeam);
 									if (teams[i].folder === "") {
-										bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
+										bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 || teams[i].capacity === 3 ? ' <em>(Boss)</em>' : '') + '</button></li>';
 										count++;
 										if (count % bufBoundary === 0 && curBuf < 4) curBuf++;
 									}
@@ -1659,7 +1659,7 @@
 					for (var i = 0; i < teams.length; i++) {
 						if (teamFormat && isFormatTeam(teams[i])) continue;
 						var selected = (i === curTeam);
-						bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
+						bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 || teams[i].capacity === 3 ? ' <em>(Boss)</em>' : '') + '</button></li>';
 						count++;
 						if (count % bufBoundary === 0 && curBuf < 4) curBuf++;
 					}
@@ -1741,7 +1741,7 @@
 			var team = Storage.teams[i];
 			if (!team) return 'Error: Corrupted team';
 			// (Boss: a PokeRogue Boss Battle boss)
-			var buf = '<strong>' + BattleLog.escapeHTML(team.name) + (team.capacity === 1 ? ' <em>(Boss)</em>' : '') + '</strong>';
+			var buf = '<strong>' + BattleLog.escapeHTML(team.name) + (team.capacity === 1 || team.capacity === 3 ? ' <em>(Boss)</em>' : '') + '</strong>';
 			buf += '<small>' + Storage.getTeamIcons(team) + '</small>';
 			return buf;
 		}

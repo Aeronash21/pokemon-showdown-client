@@ -865,15 +865,16 @@ Storage.deleteAllTeams = function () {};
 
 /**
  * A team's capacity is kept as a suffix on its format: "-box" for a PC box
- * (24), "-boss" for a PokeRogue Boss Battle boss (1 Pokémon), none for 6.
+ * (24), "-boss" for a PokeRogue Boss Battle Boss team (3 Pokémon), none for 6.
  */
 Storage.splitCapacity = function (format) {
 	if (format && format.endsWith('-box')) return {format: format.slice(0, -4), capacity: 24};
-	if (format && format.endsWith('-boss')) return {format: format.slice(0, -5), capacity: 1};
+	// (a Boss team: 3 Pokémon, the boss picked at Team Preview; capacity 1 before)
+	if (format && format.endsWith('-boss')) return {format: format.slice(0, -5), capacity: 3};
 	return {format: format, capacity: 6};
 };
 Storage.capacitySuffix = function (capacity) {
-	return capacity === 24 ? '-box' : capacity === 1 ? '-boss' : '';
+	return capacity === 24 ? '-box' : capacity === 1 || capacity === 3 ? '-boss' : '';
 };
 
 Storage.unpackAllTeams = function (buffer) {

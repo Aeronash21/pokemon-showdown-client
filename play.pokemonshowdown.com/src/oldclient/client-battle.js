@@ -455,6 +455,9 @@
 							this.choice.count = requestCount;
 						}
 					}
+					// (this player's own count, when it differs: a PokeRogue Boss Battle's boss picks 1)
+					var maxChosen = this.request && this.request.maxChosenTeamSize;
+					if (maxChosen > 0 && maxChosen <= switchables.length) this.choice.count = maxChosen;
 					this.choice.choices = new Array(this.choice.count);
 				}
 				this.updateTeamControls(type);

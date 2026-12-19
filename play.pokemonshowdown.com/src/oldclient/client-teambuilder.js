@@ -32,8 +32,9 @@
 		return (window.BattleTeambuilderTable && BattleTeambuilderTable.championspokerogue) || null;
 	}
 	/**
-	 * [Gen 9] PokeRogue Boss Battle: a team for it is either a Boss team (one
-	 * Pokémon: capacity 1) or a Challenger team (up to 6).
+	 * [Gen 9] PokeRogue Boss Battle: a team for it is either a Boss team (3
+	 * Pokémon, of which the player picks 1 at Team Preview: capacity 3; teams
+	 * from before, of one Pokémon, had capacity 1) or a Challenger team (4 to 6).
 	 */
 	function isBossBattleFormat(format) {
 		return !!format && format.includes('pokeroguebossbattle');
@@ -545,7 +546,7 @@
 					buf += '<li><div name="edit" data-value="' + i + '" class="team';
 					if (team.capacity === 24) buf += ' pc-box';
 					buf += '" draggable="true"><strong><span>' + BattleLog.escapeHTML(formatText) + '</span>' + BattleLog.escapeHTML(team.name) +
-						(team.capacity === 1 ? ' <em>(Boss)</em>' : '') + '</strong><small>';
+						(team.capacity === 1 || team.capacity === 3 ? ' <em>(Boss)</em>' : '') + '</strong><small>';
 					buf += Storage.getTeamIcons(team);
 					buf += '</small></div><button name="edit" value="' + i + '"><i class="fa fa-pencil" aria-label="Edit" title="Edit (you can also just click on the team)"></i></button><button name="duplicate" value="' + i + '" title="Duplicate" aria-label="Duplicate"><i class="fa fa-clone"></i></button><button name="delete" value="' + i + '"><i class="fa fa-trash"></i> Delete</button></li>';
 
@@ -1271,8 +1272,13 @@
 				if (this.curSetList.length && !this.curSetList[this.curSetList.length - 1].species) {
 					this.curSetList.splice(this.curSetList.length - 1, 1);
 				}
-				// a pasted or imported team of several Pokémon can't stay a Boss team
-				if (this.curTeam.capacity === 1 && this.curSetList.length > 1) {
+				// a Boss team from before (one Pokémon): now 3
+				if (this.curTeam.capacity === 1 && isBossBattleFormat(this.curTeam.format)) {
+					this.curTeam.capacity = 3;
+					this.save();
+				}
+				// a pasted or imported team of more than 3 Pokémon can't stay a Boss team
+				if ((this.curTeam.capacity === 1 || this.curTeam.capacity === 3) && this.curSetList.length > 3) {
 					this.curTeam.capacity = 6;
 					this.save();
 				}
@@ -1709,7 +1715,7 @@
 		},
 		changeFormat: function (format) {
 			this.curTeam.format = format;
-			if (this.curTeam.capacity === 1 && !isBossBattleFormat(format)) this.curTeam.capacity = 6;
+			if ((this.curTeam.capacity === 1 || this.curTeam.capacity === 3) && !isBossBattleFormat(format)) this.curTeam.capacity = 6;
 			this.curTeam.gen = this.getGen(this.curTeam.format);
 			this.curTeam.dex = Dex.forGen(this.curTeam.gen);
 			if (this.curTeam.format.includes('letsgo')) {
@@ -2143,7 +2149,7 @@
 			}
 			var starterPoints = this.starterPointsHTML();
 			if (starterPoints) buf += ' ' + starterPoints;
-			if (this.curTeam.capacity === 1 && isBossBattleFormat(this.curTeam.format)) buf += ' ' + this.bossBarsHTML();
+			if (this.curTeam.capacity === 3 && isBossBattleFormat(this.curTeam.format)) buf += ' ' + this.bossBarsHTML();
 			return buf;
 		},
 		/**
@@ -2169,35 +2175,45 @@
 				(over ? ' style="color:#d33"' : '') + '>Starter points: <strong>' + total + '</strong> / ' + limit + '</span>';
 		},
 		/**
-		 * PokeRogue Boss Battle: the team's mode. A Challenger team has up to 6
-		 * Pokémon (3 picked at Team Preview); a Boss team has one, which battles
-		 * with PokéRogue boss HP bars.
+		 * PokeRogue Boss Battle: the team's mode. A Challenger team has 4 to 6
+		 * Pokémon (3 picked at Team Preview); a Boss team has 3, of which the
+		 * player picks 1 at Team Preview, which battles with PokéRogue boss HP bars.
 		 */
 		bossModeHTML: function () {
 			if (!isBossBattleFormat(this.curTeam.format)) return '';
-			var isBoss = this.curTeam.capacity === 1;
+			var isBoss = this.curTeam.capacity === 3;
 			var count = 0;
 			for (var i = 0; i < this.curSetList.length; i++) {
 				if (this.curSetList[i].species) count++;
 			}
 			var buf = '<span class="bossmode"><label class="label">Team:</label> ';
 			buf += '<button name="setBossMode" value="challenger" class="button' + (isBoss ? '' : ' cur') +
-				'" title="Up to 6 Pok&eacute;mon; you pick 3 of them at Team Preview"><i class="fa fa-users"></i> Challenger</button> ';
+				'" title="4 to 6 Pok&eacute;mon; you pick 3 of them at Team Preview"><i class="fa fa-users"></i> Challenger</button> ';
 			buf += '<button name="setBossMode" value="boss" class="button' + (isBoss ? ' cur' : '') + '"';
-			if (!isBoss && count > 1) {
-				buf += ' disabled title="A boss is a single Pok&eacute;mon: remove the others first"';
+			if (!isBoss && count > 3) {
+				buf += ' disabled title="A Boss team has 3 Pok&eacute;mon: remove the others first"';
 			} else {
-				buf += ' title="A single Pok&eacute;mon, with PokéRogue boss HP bars"';
+				buf += ' title="3 Pok&eacute;mon; you pick 1 of them at Team Preview, which battles with Pok&eacute;Rogue boss HP bars"';
 			}
 			buf += '><i class="fa fa-shield"></i> Boss</button>';
 			if (isBoss) buf += ' ' + this.bossBarsHTML();
 			buf += '</span>';
 			return buf;
 		},
-		/** How many bars the boss will have, as PokéRogue counts them, drawn like its HP bar. */
+		/** For each of a Boss team's Pokémon: how many bars it will have as the boss. */
 		bossBarsHTML: function () {
-			var set = this.curSetList[0];
-			if (!set || !set.species) return '<small>Add your boss Pok&eacute;mon</small>';
+			var buf = '';
+			var count = 0;
+			for (var i = 0; i < this.curSetList.length; i++) {
+				if (!this.curSetList[i].species) continue;
+				count++;
+				buf += ' ' + this.bossSetBarsHTML(this.curSetList[i]);
+			}
+			if (count < 3) buf += ' <small>Add ' + (3 - count) + ' more: you pick your boss at Team Preview</small>';
+			return buf.trim();
+		},
+		/** How many bars this Pokémon will have as the boss, as PokéRogue counts them, drawn like its HP bar. */
+		bossSetBarsHTML: function (set) {
 			var species = this.curTeam.dex.species.get(set.species);
 			var level = set.level || 100;
 			// (the server's BOSS_BUFFS: a 2v1 boss gets 3 more bars)
@@ -2220,8 +2236,8 @@
 				for (var i = 0; i < this.curSetList.length; i++) {
 					if (this.curSetList[i].species) count++;
 				}
-				if (count > 1) return;
-				this.curTeam.capacity = 1;
+				if (count > 3) return;
+				this.curTeam.capacity = 3;
 			} else {
 				this.curTeam.capacity = 6;
 			}
