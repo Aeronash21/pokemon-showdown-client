@@ -10,7 +10,7 @@
 	 */
 	/** PokéRogue's shiny variants (Rare = 2, Epic = 3) that have sprites for this Pokémon */
 	function shinyVariantsFor(species) {
-		var entry = window.ShinyVariantSprites && species && window.ShinyVariantSprites[species.id];
+		var entry = window.PokeRogueSprites && species && window.PokeRogueSprites[species.id];
 		if (!entry) return [];
 		return [2, 3].filter(function (variant) { return !!entry[variant]; });
 	}

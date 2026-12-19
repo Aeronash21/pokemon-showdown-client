@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+/**
+ * Builds play.pokemonshowdown.com/sprites-pokerogue/: every Pokémon sprite, Pokémon icon and item
+ * icon PokéRogue has, so this client shows PokéRogue's pictures everywhere (every format and
+ * generation). Pokémon and items PokéRogue doesn't draw keep Showdown's own.
+ *
+ * - <tier>/<id>[-f].webp and <tier>-back/<id>[-f].webp: battle sprites (animated WebP), tier =
+ *   normal, shiny, rare or epic (PokéRogue's shiny variants), -f = female; drawn by
+ *   build-tools/render-pokerogue-sprites.py the way PokéRogue draws them
+ * - icons.png: Pokémon icons (40x30), items.png: item icons (24x24), 16 to a row
+ * - pokerogue-sprites.js: what exists, and sizes / places in the sheets
+ *
+ * The images come straight from PokéRogue's assets (https://github.com/pagefaultgames/pokerogue-assets).
+ * Which Showdown Pokémon each of PokéRogue's sprite names (dex number + form) is comes from
+ * Sandstormer's PokeRogue SearchDex (https://github.com/Sandstormer/PokeRogue-Dex), which lists
+ * PokéRogue's Pokémon with their names.
+ *
+ * Usage: node build-tools/build-pokerogue-sprites PATH/TO/pokerogue-assets PATH/TO/PokeRogue-Dex [PATH/TO/built/pokemon-showdown]
+ * (--list: only list what it would draw)
+ * (pokerogue-assets: a checkout of the commit the live game uses, i.e. the `assets` submodule of
+ * pagefaultgames/pokerogue's main branch; the server checkout needs `node build` run, for its dist/)
+ */
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const child_process = require('child_process');
+
+const listOnly = process.argv.includes('--list');
+const [assetsDir, dexDir, serverArg] = process.argv.slice(2).filter(arg => arg !== '--list');
+const serverDir = path.resolve(serverArg || path.join(__dirname, '../caches/pokemon-showdown'));
+if (!assetsDir || !dexDir) {
+	console.error('Usage: node build-tools/build-pokerogue-sprites PATH/TO/pokerogue-assets PATH/TO/PokeRogue-Dex [PATH/TO/pokemon-showdown]');
+	process.exit(1);
+}
+const pokemonDir = path.join(assetsDir, 'images/pokemon');
+const outDir = path.join(__dirname, '../play.pokemonshowdown.com/sprites-pokerogue');
+const { Dex, toID } = require(path.join(serverDir, 'dist/sim/dex'));
+const dex = Dex.mod('pokerogue');
+
+let assetsCommit = '';
+try {
+	assetsCommit = child_process.execFileSync('git', ['-C', assetsDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+} catch {}
+
+// ---------------------------------------------------------------------------
+// PokéRogue's sprite names (dex number + form, e.g. "6-mega-x") -> Showdown Pokémon
+
+const items = vm.runInNewContext(fs.readFileSync(path.join(dexDir, 'pokedex_data.js'), 'utf8') + ';items');
+const langSrc = fs.readFileSync(path.join(dexDir, 'lang/en.js'), 'utf8');
+const names = vm.runInNewContext(/speciesNames = (\[[\s\S]*?\]);/.exec(langSrc)[1]);
+if (items.length !== names.length) throw new Error(`pokedex_data.js and lang/en.js don't match`);
+
+const FORM_NAMES = {
+	gigantamax: 'gmax', partner: 'starter', 'cool-cosplay': 'rockstar', 'beauty-cosplay': 'belle',
+	'cute-cosplay': 'popstar', 'smart-cosplay': 'phd', 'tough-cosplay': 'libre', jumbo: 'super',
+};
+const OVERRIDES = {
+	'2038': 'ninetalesalola', '2658': 'greninjabond', '2658-ash': 'greninjaash', '8901': 'ursalunabloodmoon',
+	'2670-mega': 'floettemega', '892-gigantamax-single': 'urshifugmax', '892-gigantamax-rapid': 'urshifurapidstrikegmax',
+	'678-mega': 'meowsticmmega', '978-mega-curly': 'tatsugiricurlymega', '978-mega-droopy': 'tatsugiridroopymega',
+	'978-mega-stretchy': 'tatsugiristretchymega', '172-spiky': 'pichuspikyeared', '774-red-meteor': 'miniormeteor',
+	'678-female': 'meowsticf', '876-female': 'indeedeef', '902-female': 'basculegionf', '6550': 'basculinwhitestriped',
+	'966-segin-starmobile': 'revavroomsegin', '966-schedar-starmobile': 'revavroomschedar',
+	'966-navi-starmobile': 'revavroomnavi', '966-ruchbah-starmobile': 'revavroomruchbah',
+	'966-caph-starmobile': 'revavroomcaph', '801-mega-original': 'magearnaoriginalmega', '916-female': 'oinkolognef',
+	'931-blue-plumage': 'squawkabillyblue', '931-yellow-plumage': 'squawkabillyyellow',
+	'931-white-plumage': 'squawkabillywhite', '931-green-plumage': 'squawkabilly',
+	'1017-teal-mask': 'ogerpon', '1017-teal-mask-tera': 'ogerpontealtera',
+	'1017-wellspring-mask': 'ogerponwellspring', '1017-wellspring-mask-tera': 'ogerponwellspringtera',
+	'1017-hearthflame-mask': 'ogerponhearthflame', '1017-hearthflame-mask-tera': 'ogerponhearthflametera',
+	'1017-cornerstone-mask': 'ogerponcornerstone', '1017-cornerstone-mask-tera': 'ogerponcornerstonetera',
+	'4555-zen': 'darmanitangalarzen', '8128': 'taurospaldeacombat', '8128-aqua': 'taurospaldeaaqua',
+	'8128-blaze': 'taurospaldeablaze',
+	// (not a Pokémon: the doll Substitute makes)
+	sub: 'substitute',
+};
+const byNum = new Map();
+for (const species of dex.species.all()) {
+	if (!species.exists || species.num <= 0) continue;
+	if (!byNum.has(species.num)) byNum.set(species.num, []);
+	byNum.get(species.num).push(species);
+}
+function findSpecies(key, num, name) {
+	if (OVERRIDES[key]) return OVERRIDES[key] === 'substitute' ? { id: 'substitute' } : dex.species.get(OVERRIDES[key]);
+	const form = key.split('-').slice(1).join('-');
+	const candidates = byNum.get(num) || [];
+	const base = candidates.find(species => !species.forme);
+	if (!form) {
+		if (base) return base;
+	} else {
+		const wanted = toID(FORM_NAMES[form] || form);
+		const forme = candidates.find(species => toID(species.forme) === wanted);
+		if (forme) return forme;
+		// cosmetic formes (Vivillon patterns, Unown letters...)
+		const cosmetic = base?.cosmeticFormes?.find(cosmeticForme => toID(cosmeticForme) === base.id + wanted);
+		if (cosmetic) return { id: toID(cosmetic), name: cosmetic };
+		// PokéRogue names the default form (Altered Giratina, Plant Burmy...)
+		if (base && toID(base.baseForme) === wanted) return base;
+	}
+	// regional forms have their own numbers in PokéRogue ("Alola Raichu" is 2026)
+	const byName = name && dex.species.get(name);
+	return byName?.exists ? byName : null;
+}
+
+const searchDex = new Map(items.map((item, i) => [String(item.img), { num: item.dex, name: names[i] }]));
+// every sprite PokéRogue has (its front sprites: images/pokemon/<key>.png)
+const keys = fs.readdirSync(pokemonDir).filter(file => file.endsWith('.png')).map(file => file.slice(0, -4));
+const jobs = { pokemon: [], icons: [], items: [] };
+const keyOf = new Map();
+const unmatched = [];
+for (const key of keys.sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b))) {
+	// (plain Minior is its Red Meteor form, which has its own name with its variants)
+	if (key === '774') continue;
+	const known = searchDex.get(key) || searchDex.get(key.split('-')[0]);
+	const species = findSpecies(key, known?.num ?? parseInt(key), searchDex.get(key)?.name);
+	if (!species) {
+		// (PokéRogue-only looks Showdown has no Pokémon for: Minior's coloured shells, Zenith
+		// Marshadow, Zacian / Zamazenta using Behemoth Blade / Bash)
+		if (!/^774-\w+-meteor$|^802-zenith$|^88[89]-behemoth-/.test(key)) {
+			unmatched.push(key + (known ? ` (${known.name})` : ''));
+		}
+		continue;
+	}
+	if (keyOf.has(species.id)) continue; // same picture under another name (Pumpkaboo sizes...)
+	keyOf.set(species.id, key);
+	jobs.pokemon.push({ key, id: species.id });
+	if (fs.existsSync(path.join(pokemonDir, 'female', key + '.png'))) {
+		jobs.pokemon.push({ key, id: species.id, female: true });
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Icons (images/pokemon/icons/<generation>/<key>[-f].png) and items (images/items/<name>.png)
+
+const iconFiles = new Map();
+for (const dir of fs.readdirSync(path.join(pokemonDir, 'icons'))) {
+	const full = path.join(pokemonDir, 'icons', dir);
+	if (dir === 'variant' || !fs.statSync(full).isDirectory()) continue;
+	for (const file of fs.readdirSync(full)) {
+		if (file.endsWith('.png')) iconFiles.set(file.slice(0, -4), path.join(full, file));
+	}
+}
+const icons = {};
+for (const [id, key] of keyOf) {
+	for (const [suffix, name] of [['', key], ['-f', key + '-f']]) {
+		const file = iconFiles.get(name);
+		if (!file) continue;
+		icons[id + suffix] = jobs.icons.length;
+		jobs.icons.push(file);
+	}
+}
+
+const itemIcons = {};
+const itemFiles = new Map();
+for (const file of fs.readdirSync(path.join(assetsDir, 'images/items'))) {
+	if (file.endsWith('.png')) itemFiles.set(toID(file.slice(0, -4)), path.join(assetsDir, 'images/items', file));
+}
+const allItems = new Map();
+for (const item of [...Dex.items.all(), ...dex.items.all()]) allItems.set(item.id, item);
+for (const item of [...allItems.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+	const file = itemFiles.get(item.id);
+	if (!file) continue;
+	itemIcons[item.id] = jobs.items.length;
+	jobs.items.push(file);
+}
+
+if (listOnly) {
+	console.log(JSON.stringify({ pokemon: jobs.pokemon.length, icons: jobs.icons.length, items: jobs.items.length, unmatched }, null, 1));
+	process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
+// Draw them
+
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(outDir, { recursive: true });
+const jobsFile = path.join(os.tmpdir(), `pokerogue-sprite-jobs-${process.pid}.json`);
+fs.writeFileSync(jobsFile, JSON.stringify(jobs));
+const result = JSON.parse(child_process.execFileSync('python3', [
+	path.join(__dirname, 'render-pokerogue-sprites.py'), assetsDir, jobsFile, outDir,
+], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] }));
+fs.rmSync(jobsFile);
+
+const sprites = {};
+const missing = [];
+let count = 0;
+for (const { id, key, sizes, missing: lacking } of result.pokemon) {
+	if (lacking.length && id !== 'substitute') missing.push(`${id} (${key}): ${lacking.join(', ')}`);
+	if (!Object.keys(sizes).length) continue;
+	Object.assign(sprites[id] ||= {}, sizes);
+	count += Object.keys(sizes).length * 2;
+}
+
+const version = assetsCommit.slice(0, 7) || new Date().toISOString().slice(0, 10);
+fs.writeFileSync(path.join(outDir, 'pokerogue-sprites.js'),
+	`// PokéRogue's pictures, which this client shows instead of Showdown's (see README.md).\n` +
+	`// Built by build-tools/build-pokerogue-sprites from pokerogue-assets ${assetsCommit || '(unknown commit)'}.\n` +
+	`// Sprites: [front width, front height, back width, back height] for each one there is: "0" normal,\n` +
+	`// "1" shiny, "2" Rare, "3" Epic; "f" = female. Icons, items: places in icons.png / items.png.\n` +
+	`// Images from PokéRogue (https://pokerogue.net, https://github.com/pagefaultgames/pokerogue-assets).\n` +
+	`// All rights to them stay with their creators.\n` +
+	`window.PokeRogueSpritesVersion = ${JSON.stringify(version)};\n` +
+	`window.PokeRogueSprites = ${JSON.stringify(sprites)};\n` +
+	`window.PokeRogueIcons = ${JSON.stringify(icons)};\n` +
+	`window.PokeRogueItemIcons = ${JSON.stringify(itemIcons)};\n`);
+
+fs.writeFileSync(path.join(outDir, 'README.md'),
+	`# PokéRogue's sprites\n\n` +
+	`This client shows [PokéRogue](https://pokerogue.net)'s pictures instead of Showdown's, in every format: ` +
+	`battle sprites, Pokémon icons and item icons. Pokémon and items PokéRogue doesn't draw keep Showdown's.\n\n` +
+	`- \`<tier>/<id>.webp\`, \`<tier>-back/<id>.webp\`: battle sprites, animated as in PokéRogue, named by Showdown ` +
+	`species ID (\`-f\` = female). Tiers: \`normal\`, \`shiny\`, and PokéRogue's shiny variants \`rare\` and \`epic\`.\n` +
+	`- \`icons.png\`: Pokémon icons; \`items.png\`: item icons (PokéRogue's, centred on Showdown's 24×24).\n` +
+	`- \`pokerogue-sprites.js\`: which exist, their sizes and places in the sheets.\n\n` +
+	`Made by \`build-tools/build-pokerogue-sprites\` from PokéRogue's assets ` +
+	`([pokerogue-assets](https://github.com/pagefaultgames/pokerogue-assets)` +
+	`${assetsCommit ? `, commit \`${assetsCommit}\`` : ''}); don't edit by hand. ` +
+	`All rights to the images stay with PokéRogue and its artists ` +
+	`([credits](https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md)).\n`);
+
+console.log(`${Object.keys(sprites).length} Pokémon, ${count} sprites; ${Object.keys(icons).length} icons; ` +
+	`${Object.keys(itemIcons).length} item icons (${result.itemsShrunk} shrunk to fit 24x24)`);
+if (unmatched.length) console.log(`No Showdown match (skipped): ${unmatched.join(', ')}`);
+if (missing.length) console.log(`Missing pictures:\n  ${missing.join('\n  ')}`);

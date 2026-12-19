@@ -500,10 +500,13 @@ export const Dex = new class implements ModdedDex {
 		return `${prefix}//${window.Config ? Config.routes.client : 'play.pokemonshowdown.com'}/`;
 	})();
 
-	/** PokéRogue shiny variant sprites: on this client's own site (see build-tools/build-shiny-variants) */
-	variantPrefix = (() => {
+	/**
+	 * PokéRogue's pictures, shown instead of Showdown's everywhere: battle sprites, Pokémon icons and
+	 * item icons, on this client's own site (see build-tools/build-pokerogue-sprites)
+	 */
+	pokeRoguePrefix = (() => {
 		const location = window.document?.location;
-		return location?.host ? `${location.protocol}//${location.host}/sprites-variants/` : '';
+		return location?.host ? `${location.protocol}//${location.host}/sprites-pokerogue/` : '';
 	})();
 
 	/** Other images this client hosts itself (play.pokemonshowdown.com/sprites-custom/) */
@@ -512,16 +515,21 @@ export const Dex = new class implements ModdedDex {
 		return location?.host ? `${location.protocol}//${location.host}/sprites-custom/` : '';
 	})();
 
+	/** (cache-busting query string for PokéRogue's pictures: the pokerogue-assets commit they're from) */
+	get pokeRogueVersion() {
+		return (window as any).PokeRogueSpritesVersion ? `?v=${(window as any).PokeRogueSpritesVersion}` : '';
+	}
+
 	/**
-	 * A PokéRogue sprite from play.pokemonshowdown.com/sprites-variants/ (variants.js), if
-	 * there is one: a Rare (2) / Epic (3) shiny variant, or the normal / shiny sprite of a
-	 * Pokémon that only PokéRogue has (the Starmobiles).
+	 * PokéRogue's sprite of a Pokémon (play.pokemonshowdown.com/sprites-pokerogue/,
+	 * pokerogue-sprites.js), if PokéRogue has the Pokémon: normal, shiny, or its Rare (2) /
+	 * Epic (3) shiny variant (a Pokémon without one shows its plain shiny). Animated WebP.
 	 */
-	getShinyVariantSprite(
+	getPokeRogueSprite(
 		speciesid: string, variant: number | undefined, female: boolean, front: boolean, shiny = true
 	) {
-		const entry = (window as any).ShinyVariantSprites?.[speciesid];
-		if (!entry || !Dex.variantPrefix) return null;
+		const entry = (window as any).PokeRogueSprites?.[speciesid];
+		if (!entry || !Dex.pokeRoguePrefix) return null;
 		let tier = !shiny ? 0 : variant === 2 || variant === 3 ? variant : 1;
 		if (!entry[tier] && tier > 1) tier = 1;
 		const femaleSizes: number[] | undefined = female ? entry[`${tier}f`] : undefined;
@@ -529,7 +537,7 @@ export const Dex = new class implements ModdedDex {
 		if (!sizes) return null;
 		const dir = ['normal', 'shiny', 'rare', 'epic'][tier] + (front ? '' : '-back');
 		return {
-			url: `${Dex.variantPrefix}${dir}/${speciesid}${femaleSizes ? '-f' : ''}.png`,
+			url: `${Dex.pokeRoguePrefix}${dir}/${speciesid}${femaleSizes ? '-f' : ''}.webp${Dex.pokeRogueVersion}`,
 			w: front ? sizes[0] : sizes[2],
 			h: front ? sizes[1] : sizes[3],
 		};
@@ -1215,18 +1223,19 @@ export const Dex = new class implements ModdedDex {
 			spriteData.url += dir + '/' + name + '.png';
 		}
 
-		// PokéRogue's Rare / Epic shiny variants, and Pokémon only PokéRogue has
-		const variantSprite = Dex.getShinyVariantSprite(
+		// PokéRogue's sprite, in every generation (as PokéRogue draws it: not scaled up like
+		// old generations' sprites)
+		const pokeRogueSprite = Dex.getPokeRogueSprite(
 			species.id, options.variant, options.gender === 'F', isFront, !!options.shiny
 		);
-		if (variantSprite) {
-			spriteData.url = variantSprite.url;
-			spriteData.w = variantSprite.w;
-			spriteData.h = variantSprite.h;
+		if (pokeRogueSprite) {
+			spriteData.url = pokeRogueSprite.url;
+			spriteData.w = pokeRogueSprite.w;
+			spriteData.h = pokeRogueSprite.h;
 			spriteData.pixelated = true;
 		}
 
-		if (!options.noScale) {
+		if (!options.noScale && !pokeRogueSprite) {
 			if (graphicsGen > 4) {
 				// no scaling
 			} else if (spriteData.isFrontSprite) {
@@ -1309,9 +1318,15 @@ export const Dex = new class implements ModdedDex {
 		let left = (num % 12) * 40;
 		let fainted = ((pokemon as Pokemon | ServerPokemon)?.fainted ?
 			`;opacity:.3;filter:grayscale(100%) brightness(.5)` : ``);
-		// Pokémon only PokéRogue has (the Starmobiles) have their own icons (see build-tools/build-shiny-variants)
-		if ((window as any).ShinyVariantSprites?.[id]?.icon && Dex.variantPrefix) {
-			return `background:transparent url(${Dex.variantPrefix}icons/${id}.png) no-repeat scroll 0px 0px${fainted}`;
+		// PokéRogue's icon (sprites-pokerogue/icons.png, 16 to a row; see build-tools/build-pokerogue-sprites)
+		const pokeRogueIcons = (window as any).PokeRogueIcons;
+		if (pokeRogueIcons && Dex.pokeRoguePrefix) {
+			const female = (pokemon as Pokemon | null)?.gender === 'F' ? pokeRogueIcons[id + '-f'] : undefined;
+			const index: number | undefined = female ?? pokeRogueIcons[id];
+			if (index !== undefined) {
+				return `background:transparent url(${Dex.pokeRoguePrefix}icons.png${Dex.pokeRogueVersion}) no-repeat scroll ` +
+					`-${(index % 16) * 40}px -${Math.floor(index / 16) * 30}px${fainted}`;
+			}
 		}
 		return `background:transparent url(${Dex.resourcePrefix}sprites/pokemonicons-sheet.png?v22) no-repeat scroll -${left}px -${top}px${fainted}`;
 	}
@@ -1339,18 +1354,17 @@ export const Dex = new class implements ModdedDex {
 				y: 5,
 			};
 		}
-		// PokéRogue's Rare / Epic shiny variants, and Pokémon only PokéRogue has
-		// (centred where a 96x96 sprite would go)
-		const variantSprite = Dex.getShinyVariantSprite(
+		// PokéRogue's sprite (centred where a 96x96 sprite would go)
+		const pokeRogueSprite = Dex.getPokeRogueSprite(
 			species.id, pokemon.variant, pokemon.gender === 'F', true, !!pokemon.shiny
 		);
-		if (variantSprite) {
+		if (pokeRogueSprite) {
 			return {
 				spriteid,
 				spriteDir: '',
-				url: variantSprite.url,
-				x: 10 + Math.round((96 - variantSprite.w) / 2),
-				y: 5 + Math.round((96 - variantSprite.h) / 2),
+				url: pokeRogueSprite.url,
+				x: 10 + Math.round((96 - pokeRogueSprite.w) / 2),
+				y: 5 + Math.round((96 - pokeRogueSprite.h) / 2),
 				pixelated: true,
 			};
 		}
@@ -1420,8 +1434,15 @@ export const Dex = new class implements ModdedDex {
 
 	getItemIcon(item: any) {
 		let num = 0;
-		const customIcon = CUSTOM_ITEM_ICONS[toID(typeof item === 'string' ? item : item?.id || item?.name)];
-		const sitePrefix = Dex.variantPrefix.replace(/sprites-variants\/$/, '');
+		const itemid = toID(typeof item === 'string' ? item : item?.id || item?.name);
+		// PokéRogue's icon (sprites-pokerogue/items.png, 16 to a row; see build-tools/build-pokerogue-sprites)
+		const pokeRogueIndex: number | undefined = (window as any).PokeRogueItemIcons?.[itemid];
+		if (pokeRogueIndex !== undefined && Dex.pokeRoguePrefix) {
+			return `background:transparent url(${Dex.pokeRoguePrefix}items.png${Dex.pokeRogueVersion}) no-repeat scroll ` +
+				`-${(pokeRogueIndex % 16) * 24}px -${Math.floor(pokeRogueIndex / 16) * 24}px`;
+		}
+		const customIcon = CUSTOM_ITEM_ICONS[itemid];
+		const sitePrefix = Dex.pokeRoguePrefix.replace(/sprites-pokerogue\/$/, '');
 		if (customIcon && sitePrefix) {
 			return `background:transparent url(${sitePrefix}sprites-custom/items/${customIcon}) no-repeat scroll 0px 0px`;
 		}
