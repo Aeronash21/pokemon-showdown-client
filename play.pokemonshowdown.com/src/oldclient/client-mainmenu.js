@@ -924,6 +924,7 @@
 			var itemClauseDefault = format && BattleFormats[format] ? BattleFormats[format].itemClauseDefault : false;
 			buf += '<p' + (!itemClauseDefault ? ' class="hidden">' : '>');
 			buf += '<label class="checkbox"><input type="checkbox" name="itemclause" /> <abbr title="Start a battle with Item Clause">Item Clause</abbr></label></p>';
+			buf += this.renderPokeRogueChallenges(format || this.curFormat);
 			buf += '<p class="buttonbar"><button name="makeChallenge" class="button"><strong>Challenge</strong></button> <button type="button" name="dismissChallenge" class="button">Cancel</button></p></form>';
 			$challenge.html(buf);
 		},
@@ -990,6 +991,12 @@
 				format += 'Item Clause = 1';
 			}
 
+			// PokéRogue challenges, stacked on the format as custom rules
+			$pmWindow.find('input[name=pokeroguechallenge]:checked').each(function (i, input) {
+				format += format.includes('@@@') ? ', ' : '@@@';
+				format += input.value;
+			});
+
 			var team = null;
 			if (Storage.teams[teamIndex]) team = Storage.teams[teamIndex];
 
@@ -1007,6 +1014,41 @@
 			app.sendTeam(team, function () {
 				app.send(privacy + '/challenge ' + userid + ', ' + format);
 			});
+		},
+		/**
+		 * PokéRogue's challenges (the "PokeRogue Challenges" formats' rules), to stack on a
+		 * PokéRogue format when challenging someone: sent as custom rules, so any mix works.
+		 */
+		pokeRogueChallenges: [
+			{name: 'Mono Type', rule: 'Same Type Clause', desc: 'All your Pokémon share a type'},
+			{name: 'Mono Gen', rule: 'PokeRogue Mono Gen', desc: 'All your Pokémon are from the same generation, as PokéRogue counts it'},
+			{name: 'Inverse', rule: 'Inverse Mod', desc: 'The type chart is reversed'},
+			{name: 'Flip Stat', rule: 'Flipped Mod', desc: 'Base stats are reversed (HP and Speed swap, Attack and Sp. Def, Defense and Sp. Atk)'},
+			{name: 'No Passives', rule: 'PokeRogue No Passives', desc: 'No Pokémon has its passive ability'},
+			{name: 'Starter Points', rule: 'PokeRogue Starter Points = 10', desc: 'Your team\'s PokéRogue starter costs add up to 10 or fewer'},
+			{name: 'Moveset Randomizer', rule: 'PokeRogue Moveset Randomizer', desc: 'Every Pokémon gets four random moves when the battle starts'},
+			{name: 'Ability Randomizer', rule: 'PokeRogue Ability Randomizer', desc: 'Every Pokémon gets a random ability and passive when the battle starts'},
+		],
+		/** PokéRogue formats you build a team for (not random battles, not Champions ones) */
+		isPokeRogueChallengeFormat: function (format) {
+			if (!format || !window.BattleFormats) return false;
+			var id = toID(format.split('@@@')[0]);
+			return /^gen9pokerogue/.test(id) && !!BattleFormats[id] && !BattleFormats[id].team;
+		},
+		renderPokeRogueChallenges: function (format) {
+			var buf = '<div class="pokerogue-challenges' + (this.isPokeRogueChallengeFormat(format) ? '' : ' hidden') + '">';
+			buf += '<p><label class="label">Challenges:</label> <small>(PokéRogue\'s, any mix)</small></p><p>';
+			var formatName = format && BattleFormats[toID(format)] ? BattleFormats[toID(format)].name : '';
+			for (var i = 0; i < this.pokeRogueChallenges.length; i++) {
+				var challenge = this.pokeRogueChallenges[i];
+				// (a challenge format already has its own)
+				if (formatName.includes('(' + challenge.name + ')')) continue;
+				buf += '<label class="checkbox" style="display:inline-block;margin-right:8px"><input type="checkbox" name="pokeroguechallenge" value="' +
+					BattleLog.escapeHTML(challenge.rule) + '" /> <abbr title="' + BattleLog.escapeHTML(challenge.desc) + '">' +
+					BattleLog.escapeHTML(challenge.name) + '</abbr></label>';
+			}
+			buf += '</p></div>';
+			return buf;
 		},
 		cancelChallenge: function (i, target) {
 			var userid = $(target).closest('.pm-window').data('userid');
@@ -1461,6 +1503,9 @@
 						$itemClauseCheckbox.prop('checked', false);
 					}
 				}
+
+				var $challenges = $form.find('.pokerogue-challenges');
+				if ($challenges.length) $challenges.replaceWith(app.rooms[''].renderPokeRogueChallenges(format));
 
 				var $partnerLabels = $('label[name=partner]');
 				$partnerLabels.each(function (i, label) {
