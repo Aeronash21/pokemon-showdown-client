@@ -763,9 +763,11 @@ export class BattleScene implements BattleSceneStub {
 				noflip = ' noflip';
 			}
 		}
+		// (a big custom avatar: scaled down smoothly; once it's loaded, render the sidebar again)
+		const hdavatar = Dex.hdAvatarClass(avatar, () => this.updateSidebar(side));
 		return (
 			`<div class="trainer trainer-${posStr}"${faded}><strong>${BattleLog.escapeHTML(side.name)}</strong>` +
-			`<div class="trainersprite${noflip}"${ratinghtml} style="background-image:url(${avatar})">` +
+			`<div class="trainersprite${noflip}${hdavatar}"${ratinghtml} style="background-image:url(${avatar})">` +
 			`</div>${badgehtml}${pokemonhtml}</div>`
 		);
 	}

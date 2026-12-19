@@ -412,6 +412,17 @@ License: GPLv2
 	max-width: 80px;
 	max-height: 80px;
 }
+/* a custom avatar bigger than 80×80 (drawn large; Dex.hdAvatarClass): scaled down smoothly into 80×80 */
+.trainer div.trainersprite.hdavatar {
+	background-size: 80px 80px;
+}
+.bigteams .trainer div.trainersprite.hdavatar {
+	background-size: contain;
+}
+.trainersprite.hdavatar {
+	image-rendering: auto;
+	-ms-interpolation-mode: bicubic;
+}
 .turn {
 	position: absolute;
 	display: block;

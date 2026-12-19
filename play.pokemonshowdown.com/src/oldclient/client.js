@@ -2829,7 +2829,14 @@ function toId() {
 			var ownUserid = app.user.get('userid');
 
 			var buf = '<div class="userdetails">';
-			if (avatar) buf += '<img class="trainersprite' + (userid === ownUserid ? ' yours' : '') + '" src="' + Dex.resolveAvatar(avatar) + '" />';
+			if (avatar) {
+				// (a big custom avatar: scaled down smoothly)
+				var avatarUrl = Dex.resolveAvatar(avatar);
+				var hdavatar = Dex.hdAvatarClass(avatarUrl, function () {
+					$('img.trainersprite').filter(function () { return this.getAttribute('src') === avatarUrl; }).addClass('hdavatar');
+				});
+				buf += '<img class="trainersprite' + (userid === ownUserid ? ' yours' : '') + hdavatar + '" src="' + avatarUrl + '" />';
+			}
 			buf += '<strong><a href="//' + Config.routes.users + '/' + userid + '" target="_blank">' + BattleLog.escapeHTML(name) + '</a></strong><br />';
 			var offline = data.rooms === false;
 			if (data.status || offline) {

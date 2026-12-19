@@ -673,6 +673,36 @@ export const Dex = new class implements ModdedDex {
 		return typeof cost === 'number' ? cost : null;
 	}
 
+	/** Avatar URL -> whether it's bigger than 80×80 (true/false once loaded; callbacks while loading) */
+	hdAvatars: { [url: string]: boolean | (() => void)[] } = {};
+	/**
+	 * ' hdavatar' if the avatar at this URL is a custom one bigger than 80×80 (drawn large), which the CSS then scales
+	 * down smoothly into the usual 80×80 (it only suits 80×80 sprites otherwise); '' if not, or not loaded yet: then
+	 * it loads the image, and calls `onHD` if it's big, to render it again.
+	 */
+	hdAvatarClass(url: string, onHD?: () => void): string {
+		const known = this.hdAvatars[url];
+		if (known === true) return ' hdavatar';
+		if (known === false || typeof Image === 'undefined') return '';
+		if (known) {
+			if (onHD) known.push(onHD);
+			return '';
+		}
+		const callbacks: (() => void)[] = onHD ? [onHD] : [];
+		this.hdAvatars[url] = callbacks;
+		const img = new Image();
+		img.onload = () => {
+			const isHD = img.naturalWidth > 80 || img.naturalHeight > 80;
+			this.hdAvatars[url] = isHD;
+			if (isHD) for (const callback of callbacks) callback();
+		};
+		img.onerror = () => {
+			this.hdAvatars[url] = false;
+		};
+		img.src = url;
+		return '';
+	}
+
 	resolveAvatar(avatar: string): string {
 		if (window.BattleAvatarNumbers && avatar in BattleAvatarNumbers) {
 			avatar = BattleAvatarNumbers[avatar];
