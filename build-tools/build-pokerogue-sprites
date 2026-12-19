@@ -6,7 +6,8 @@
  *
  * - <tier>/<id>[-f].webp and <tier>-back/<id>[-f].webp: battle sprites (animated WebP), tier =
  *   normal, shiny, rare or epic (PokéRogue's shiny variants), -f = female; drawn by
- *   build-tools/render-pokerogue-sprites.py the way PokéRogue draws them
+ *   build-tools/render-pokerogue-sprites.py the way PokéRogue draws them, with its Experimental
+ *   sprite set (its experimental animations where it has them, otherwise its usual sprites)
  * - icons.png: Pokémon icons (40x30), items.png: item icons (24x24), 16 to a row
  * - pokerogue-sprites.js: what exists, and sizes / places in the sheets
  *
@@ -16,7 +17,8 @@
  * PokéRogue's Pokémon with their names.
  *
  * Usage: node build-tools/build-pokerogue-sprites PATH/TO/pokerogue-assets PATH/TO/PokeRogue-Dex [PATH/TO/built/pokemon-showdown]
- * (--list: only list what it would draw)
+ * (--list: only list what it would draw; --consistent: PokéRogue's default "Consistent" sprite set
+ * instead of its "Experimental" one, which animates more Pokémon; see render-pokerogue-sprites.py)
  * (pokerogue-assets: a checkout of the commit the live game uses, i.e. the `assets` submodule of
  * pagefaultgames/pokerogue's main branch; the server checkout needs `node build` run, for its dist/)
  */
@@ -29,7 +31,8 @@ const vm = require('vm');
 const child_process = require('child_process');
 
 const listOnly = process.argv.includes('--list');
-const [assetsDir, dexDir, serverArg] = process.argv.slice(2).filter(arg => arg !== '--list');
+const consistent = process.argv.includes('--consistent');
+const [assetsDir, dexDir, serverArg] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const serverDir = path.resolve(serverArg || path.join(__dirname, '../caches/pokemon-showdown'));
 if (!assetsDir || !dexDir) {
 	console.error('Usage: node build-tools/build-pokerogue-sprites PATH/TO/pokerogue-assets PATH/TO/PokeRogue-Dex [PATH/TO/pokemon-showdown]');
@@ -180,7 +183,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const jobsFile = path.join(os.tmpdir(), `pokerogue-sprite-jobs-${process.pid}.json`);
 fs.writeFileSync(jobsFile, JSON.stringify(jobs));
 const result = JSON.parse(child_process.execFileSync('python3', [
-	path.join(__dirname, 'render-pokerogue-sprites.py'), assetsDir, jobsFile, outDir,
+	path.join(__dirname, 'render-pokerogue-sprites.py'), ...(consistent ? ['--consistent'] : []), assetsDir, jobsFile, outDir,
 ], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] }));
 fs.rmSync(jobsFile);
 
@@ -197,7 +200,8 @@ for (const { id, key, sizes, missing: lacking } of result.pokemon) {
 const version = assetsCommit.slice(0, 7) || new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(outDir, 'pokerogue-sprites.js'),
 	`// PokéRogue's pictures, which this client shows instead of Showdown's (see README.md).\n` +
-	`// Built by build-tools/build-pokerogue-sprites from pokerogue-assets ${assetsCommit || '(unknown commit)'}.\n` +
+	`// Built by build-tools/build-pokerogue-sprites from pokerogue-assets ${assetsCommit || '(unknown commit)'}, ` +
+	`${consistent ? 'Consistent' : 'Experimental'} sprite set.\n` +
 	`// Sprites: [front width, front height, back width, back height] for each one there is: "0" normal,\n` +
 	`// "1" shiny, "2" Rare, "3" Epic; "f" = female. Icons, items: places in icons.png / items.png.\n` +
 	`// Images from PokéRogue (https://pokerogue.net, https://github.com/pagefaultgames/pokerogue-assets).\n` +
@@ -211,7 +215,8 @@ fs.writeFileSync(path.join(outDir, 'README.md'),
 	`# PokéRogue's sprites\n\n` +
 	`This client shows [PokéRogue](https://pokerogue.net)'s pictures instead of Showdown's, in every format: ` +
 	`battle sprites, Pokémon icons and item icons. Pokémon and items PokéRogue doesn't draw keep Showdown's.\n\n` +
-	`- \`<tier>/<id>.webp\`, \`<tier>-back/<id>.webp\`: battle sprites, animated as in PokéRogue, named by Showdown ` +
+	`- \`<tier>/<id>.webp\`, \`<tier>-back/<id>.webp\`: battle sprites, animated as in PokéRogue ` +
+	`(${consistent ? 'its usual "Consistent" sprite set' : 'its "Experimental" sprite set: its experimental animations where it has them'}), named by Showdown ` +
 	`species ID (\`-f\` = female). Tiers: \`normal\`, \`shiny\`, and PokéRogue's shiny variants \`rare\` and \`epic\`.\n` +
 	`- \`icons.png\`: Pokémon icons; \`items.png\`: item icons (PokéRogue's, centred on Showdown's 24×24).\n` +
 	`- \`pokerogue-sprites.js\`: which exist, their sizes and places in the sheets.\n\n` +

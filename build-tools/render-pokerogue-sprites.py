@@ -5,20 +5,25 @@ a checkout of PokéRogue's assets (https://github.com/pagefaultgames/pokerogue-a
 build-tools/build-pokerogue-sprites, which works out which Showdown Pokémon / item each image is
 and writes the index the client reads; see there.
 
-Battle sprites are drawn the way PokéRogue draws them (its src/data/pokemon-species.ts getSpriteId
-and src/sprites/variant.ts), with its default "Consistent" sprite set (no experimental animations):
+Battle sprites are drawn the way PokéRogue draws them (its src/data/pokemon-species.ts getSpriteId,
+src/asset-requests.ts pokemonAtlasAsset and src/sprites/variant.ts), with its "Experimental" sprite
+set (as its Display setting "Sprite Set: Experimental"; --consistent: its default "Consistent" set):
  - normal: images/pokemon/[back/][female/]<key>
- - shiny, Rare, Epic (PokéRogue's variants 0, 1, 2): from variant/_masterlist.json, for each:
+ - shiny, Rare, Epic (PokéRogue's variants 0, 1, 2): from variant/_masterlist.json (with
+   _exp_masterlist.json's entries on top, for the Experimental set), for each:
      2 = its own sprite sheet, variant/[back/][female/]<key>_<1-3>
      1 = the normal sprite with the colours in variant/[back/][female/]<key>.json swapped
      0 (or no entry) = no such variant; the plain shiny is images/pokemon/[back/]shiny/[female/]<key>
+ - Experimental set: a sprite exp-sprites.json lists comes from the same path with exp/ after
+   images/pokemon/ (variant/exp/ for variants), and so do its variant colours
 Each one is saved as an animated WebP, with every frame of PokéRogue's animation at its speed
 (10 frames a second), cropped to the space the animation uses.
 
-Usage: render-pokerogue-sprites.py ASSETS_DIR JOBS_JSON OUT_DIR  (prints the results as JSON)
+Usage: render-pokerogue-sprites.py [--consistent] ASSETS_DIR JOBS_JSON OUT_DIR  (prints the results as JSON)
 """
 import json
 import os
+import re
 import sys
 from multiprocessing import Pool
 
@@ -32,14 +37,50 @@ ITEM_SIZE = 24
 SHEET_COLUMNS = 16
 
 assets = out_dir = masterlist = None
+exp_sprites = set()
 
 
-def init(assets_dir, out):
-	global assets, out_dir, masterlist
+def merge(main, extra):
+	"""PokéRogue's deepMergeSpriteData: the Experimental set's variant entries replace the others."""
+	for key, value in extra.items():
+		if isinstance(value, dict):
+			merge(main.setdefault(key, {}), value)
+		else:
+			main[key] = value
+
+
+def init(assets_dir, out, experimental=True):
+	global assets, out_dir, masterlist, exp_sprites
 	assets = os.path.join(assets_dir, 'images', 'pokemon')
 	out_dir = out
 	with open(os.path.join(assets, 'variant', '_masterlist.json')) as f:
 		masterlist = json.load(f)
+	exp_sprites = set()
+	if experimental:
+		with open(os.path.join(assets, 'variant', '_exp_masterlist.json')) as f:
+			merge(masterlist, json.load(f))
+		with open(os.path.join(assets_dir, 'exp-sprites.json')) as f:
+			exp_sprites = set(json.load(f))
+
+
+def has_exp(key, shiny=False, back=False, female=False):
+	"""PokéRogue's hasExpSprite (src/sprites/sprite-utils.ts): "445sb-mega" = shiny back Mega Garchomp"""
+	match = re.match(r'^(\d+)(-.*)?$', key)
+	if not match:
+		return False
+	name = match.group(1) + ('s' if shiny else '') + ('b' if back else '') + ('f' if female else '') + (match.group(2) or '')
+	return name in exp_sprites
+
+
+def load_sheet(path, exp):
+	"""A sprite sheet at images/pokemon/<path> (variant sheets: variant/<path>), from exp/ if exp."""
+	if exp:
+		variant = path.startswith('variant' + os.sep)
+		rest = path[len('variant' + os.sep):] if variant else path
+		frames = load_frames(os.path.join(assets, 'variant' if variant else '', 'exp', rest))
+		if frames:
+			return frames
+	return load_frames(os.path.join(assets, path))
 
 
 # ---------------------------------------------------------------------------
@@ -103,24 +144,29 @@ def variant_set(key, back, female):
 def tier_frames(key, tier, back, female):
 	"""The frames of one sprite (tier: 0 normal, 1 shiny, 2 Rare, 3 Epic), or None."""
 	sub = os.path.join('back' if back else '', 'female' if female else '')
-	normal = os.path.join(assets, sub, key)
+	normal = os.path.join(sub, key)
+	normal_exp = has_exp(key, False, back, female)
 	if tier == 0:
-		return load_frames(normal)
+		return load_sheet(normal, normal_exp)
 	variant = tier - 1
 	variants = variant_set(key, back, female)
 	if not variants or not variants[variant]:
 		if tier > 1:
 			return None
-		return load_frames(os.path.join(assets, 'back' if back else '', 'shiny', 'female' if female else '', key))
+		shiny = os.path.join('back' if back else '', 'shiny', 'female' if female else '', key)
+		return load_sheet(shiny, has_exp(key, True, back, female))
 	if variants[variant] == 2:
-		return load_frames(os.path.join(assets, 'variant', sub, f'{key}_{variant + 1}'))
-	colors_file = os.path.join(assets, 'variant', sub, key + '.json')
-	colors = {}
-	if os.path.exists(colors_file):
-		with open(colors_file) as f:
-			colors = json.load(f).get(str(variant), {})
-	frames = load_frames(normal)
-	return frames and recolor(frames, colors)
+		# (its own sheet: PokéRogue checks the Experimental set for its name without "shiny")
+		return load_sheet(os.path.join('variant', sub, f'{key}_{variant + 1}'), normal_exp)
+	colors = None
+	for exp in ([True, False] if normal_exp else [False]):
+		colors_file = os.path.join(assets, 'variant', 'exp' if exp else '', sub, key + '.json')
+		if os.path.exists(colors_file):
+			with open(colors_file) as f:
+				colors = json.load(f).get(str(variant), {})
+			break
+	frames = load_sheet(normal, normal_exp)
+	return frames and recolor(frames, colors or {})
 
 
 def save_animation(frames, path, mirror=False):
@@ -216,11 +262,13 @@ def item_sheet(items, path):
 
 
 def main():
-	assets_dir, jobs_file, out = sys.argv[1:4]
+	args = [arg for arg in sys.argv[1:] if arg != '--consistent']
+	experimental = '--consistent' not in sys.argv
+	assets_dir, jobs_file, out = args[:3]
 	with open(jobs_file) as f:
 		jobs = json.load(f)
-	init(assets_dir, out)
-	with Pool(os.cpu_count() or 2, initializer=init, initargs=(assets_dir, out)) as pool:
+	init(assets_dir, out, experimental)
+	with Pool(os.cpu_count() or 2, initializer=init, initargs=(assets_dir, out, experimental)) as pool:
 		results = pool.map(render_pokemon, jobs['pokemon'], chunksize=4)
 	icon_sheet(jobs['icons'], os.path.join(out, 'icons.png'))
 	shrunk = item_sheet(jobs['items'], os.path.join(out, 'items.png'))

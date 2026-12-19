@@ -2,7 +2,7 @@
 
 This client shows [PokéRogue](https://pokerogue.net)'s pictures instead of Showdown's, in every format: battle sprites, Pokémon icons and item icons. Pokémon and items PokéRogue doesn't draw keep Showdown's.
 
-- `<tier>/<id>.webp`, `<tier>-back/<id>.webp`: battle sprites, animated as in PokéRogue, named by Showdown species ID (`-f` = female). Tiers: `normal`, `shiny`, and PokéRogue's shiny variants `rare` and `epic`.
+- `<tier>/<id>.webp`, `<tier>-back/<id>.webp`: battle sprites, animated as in PokéRogue (its "Experimental" sprite set: its experimental animations where it has them), named by Showdown species ID (`-f` = female). Tiers: `normal`, `shiny`, and PokéRogue's shiny variants `rare` and `epic`.
 - `icons.png`: Pokémon icons; `items.png`: item icons (PokéRogue's, centred on Showdown's 24×24).
 - `pokerogue-sprites.js`: which exist, their sizes and places in the sheets.
 

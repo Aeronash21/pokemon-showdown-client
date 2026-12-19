@@ -470,6 +470,14 @@ export interface TeambuilderSpriteData {
 }
 
 /** Item icons this client has its own image for, in sprites-custom/items/ (PokéRogue's Max Mushrooms) */
+/**
+ * How much bigger PokéRogue's battle sprites are drawn than their pictures: PokéRogue's field is
+ * 320x180, Showdown's 640x360 (see getSpriteData)
+ */
+const POKEROGUE_SPRITE_SCALE = 2;
+/** [far side, near side]: how far below the scene's centre point PokéRogue sprites' feet go */
+const POKEROGUE_FEET_Y = [37, 73];
+
 const CUSTOM_ITEM_ICONS: { [itemid: string]: string } = {
 	maxmushrooms: 'maxmushrooms.png',
 };
@@ -1235,6 +1243,15 @@ export const Dex = new class implements ModdedDex {
 			spriteData.pixelated = true;
 		}
 
+		if (!options.noScale && pokeRogueSprite) {
+			// PokéRogue draws its sprites for a 320x180 field: on Showdown's 640x360 one they're
+			// POKEROGUE_SPRITE_SCALE times bigger, on both sides (the scene already draws the near
+			// side bigger, 1.5x, or 2x for Gen 5, so back sprites are scaled up less)
+			const nearScale = spriteData.gen === 5 ? 2 : 1.5;
+			const scale = isFront ? POKEROGUE_SPRITE_SCALE : POKEROGUE_SPRITE_SCALE / nearScale;
+			spriteData.w = Math.round(spriteData.w * scale);
+			spriteData.h = Math.round(spriteData.h * scale);
+		}
 		if (!options.noScale && !pokeRogueSprite) {
 			if (graphicsGen > 4) {
 				// no scaling
@@ -1251,13 +1268,27 @@ export const Dex = new class implements ModdedDex {
 			if (spriteData.gen <= 2) spriteData.y += 2;
 		}
 		if (isDynamax && !options.noScale) {
-			spriteData.w *= 2;
-			spriteData.h *= 2;
+			// (PokéRogue's sprites are scaled up already)
+			const dynamaxScale = pokeRogueSprite ? 1.25 : 2;
+			spriteData.w *= dynamaxScale;
+			spriteData.h *= dynamaxScale;
 			spriteData.y += -22;
 		} else if (species.isTotem && !options.noScale) {
 			spriteData.w *= 1.5;
 			spriteData.h *= 1.5;
 			spriteData.y += -11;
+		}
+		if (pokeRogueSprite && !options.noScale) {
+			// Feet on the bases (as in PokéRogue, which stands sprites on their bottom edge, and the
+			// PokéRogue arenas' bases: see build-tools/build-pokerogue-arenas.py): their bottom edge
+			// is POKEROGUE_FEET_Y px below where the scene centres sprites (pos() in
+			// battle-animations.ts), which draws the far side 1x and the near side 1.5x (Gen 5: 2x).
+			// Pokémon too tall for that (Eternatus, Wailord, Dynamax...) stand lower instead of going
+			// off the top of the field.
+			const sideScale = isFront ? 1 : (spriteData.gen === 5 ? 2 : 1.5);
+			const [centreY, feetY] = isFront ? [135, POKEROGUE_FEET_Y[0]] : [245, POKEROGUE_FEET_Y[1]];
+			const feet = Math.max(feetY, spriteData.h * sideScale - centreY + 8);
+			spriteData.y = Math.round(feet / sideScale - spriteData.h / 2);
 		}
 
 		return spriteData;
