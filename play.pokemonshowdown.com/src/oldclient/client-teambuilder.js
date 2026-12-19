@@ -2197,6 +2197,11 @@
 			}
 			buf += '><i class="fa fa-shield"></i> Boss</button>';
 			if (isBoss) buf += ' ' + this.bossBarsHTML();
+			// (the server tells the roles apart by team size: a team of 3 is always a Boss team)
+			if (!isBoss && count > 0 && count < 4) {
+				buf += ' <small style="color:#C00">A Challenger team needs 4 to 6 Pok&eacute;mon: add ' + (4 - count) +
+					' more (a team of 3 counts as a Boss team)</small>';
+			}
 			buf += '</span>';
 			return buf;
 		},
