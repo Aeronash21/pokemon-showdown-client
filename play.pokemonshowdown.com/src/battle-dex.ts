@@ -471,10 +471,10 @@ export interface TeambuilderSpriteData {
 
 /** Item icons this client has its own image for, in sprites-custom/items/ (PokéRogue's Max Mushrooms) */
 /**
- * How much bigger PokéRogue's battle sprites are drawn than their pictures: PokéRogue's field is
- * 320x180, Showdown's 640x360 (see getSpriteData)
+ * How much bigger PokéRogue's battle sprites are drawn than their pictures, on both sides (see
+ * getSpriteData). (2 would be PokéRogue's own proportions: its field is 320x180, Showdown's 640x360.)
  */
-const POKEROGUE_SPRITE_SCALE = 2;
+const POKEROGUE_SPRITE_SCALE = 1.5;
 /** [far side, near side]: how far below the scene's centre point PokéRogue sprites' feet go */
 const POKEROGUE_FEET_Y = [37, 73];
 
@@ -1244,9 +1244,8 @@ export const Dex = new class implements ModdedDex {
 		}
 
 		if (!options.noScale && pokeRogueSprite) {
-			// PokéRogue draws its sprites for a 320x180 field: on Showdown's 640x360 one they're
 			// POKEROGUE_SPRITE_SCALE times bigger, on both sides (the scene already draws the near
-			// side bigger, 1.5x, or 2x for Gen 5, so back sprites are scaled up less)
+			// side bigger, 1.5x, or 2x for Gen 5, so back sprites are scaled up less, or not at all)
 			const nearScale = spriteData.gen === 5 ? 2 : 1.5;
 			const scale = isFront ? POKEROGUE_SPRITE_SCALE : POKEROGUE_SPRITE_SCALE / nearScale;
 			spriteData.w = Math.round(spriteData.w * scale);
