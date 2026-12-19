@@ -3356,7 +3356,7 @@ export class Battle {
 			break;
 		}
 		default: {
-			throw new Error(`Unrecognized minor action: ${args[0]}`);
+			throw new Error(`Unrecognised minor action: ${args[0]}`);
 			break;
 		}
 		}

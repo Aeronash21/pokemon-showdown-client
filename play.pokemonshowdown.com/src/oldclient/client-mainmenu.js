@@ -92,7 +92,7 @@
 				var $news = this.$('.news-embed');
 				if (!newsid) {
 					if ($(window).width() < 628) {
-						// News starts minimized in phone layout
+						// News starts minimised in phone layout
 						self.minimizePM($news);
 					}
 					return;

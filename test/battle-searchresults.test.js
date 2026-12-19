@@ -7,8 +7,8 @@ const vm = require('vm');
 global.preact = {Component: function () {}};
 global.Config = {routes: {dex: 'dex.pokemonshowdown.com'}};
 global.Dex = {resourcePrefix: '', getPokemonIcon() { return ''; }, getItemIcon() { return ''; }};
-// the shared UI catalog: TL`(no item)` etc. are tagged-template calls
-const localized = {'(no item)': '(localized no item)', '(no ability)': '(localized no ability)'};
+// the shared UI catalogue: TL`(no item)` etc. are tagged-template calls
+const localized = {'(no item)': '(localised no item)', '(no ability)': '(localised no ability)'};
 global.TL = strings => localized[strings[0]] ?? strings[0];
 
 const searchResultsPath = path.resolve(__dirname, '../play.pokemonshowdown.com/js/battle-searchresults.js');
@@ -18,7 +18,7 @@ const PSSearchResults = vm.runInThisContext(
 );
 
 describe('PSSearchResults', () => {
-	it('uses localized terms for empty item and ability rows', () => {
+	it('uses localised terms for empty item and ability rows', () => {
 		const item = {id: '', name: ''};
 		const ability = {id: '', name: 'No Ability'};
 		const search = {
@@ -38,7 +38,7 @@ describe('PSSearchResults', () => {
 		assert.match(renderer.renderAbilityRowHTML(0, '', 0, 0), /<i>\(localized no ability\)<\/i>/);
 	});
 
-	it('renders everything outside the localized base species in small text', () => {
+	it('renders everything outside the localised base species in small text', () => {
 		const renderRow = (canonicalName, name, baseSpecies) => {
 			const pokemon = {
 				id: canonicalName.toLowerCase().replace(/[^a-z0-9]+/g, ''),

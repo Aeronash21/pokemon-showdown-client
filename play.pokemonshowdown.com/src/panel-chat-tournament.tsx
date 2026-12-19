@@ -719,7 +719,7 @@ export class TournamentTreeBracket extends preact.Component<{
 		return clonedNode;
 	}
 	/**
-	 * Customize tree size. Height is for a single player, a full node is double that.
+	 * Customise tree size. Height is for a single player, a full node is double that.
 	 */
 	static nodeSize = {
 		width: 160, height: 15,

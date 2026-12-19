@@ -342,7 +342,7 @@ class FeaturedReplays extends preact.Component {
 				{this.moreCompetitive && <li><ReplayLink
 					replay={{ id: 'smogtours-ubers-34646', format: 'gen6-ubers', players: ['steelphoenix', 'Jibaku'] }}
 				>
-					In this SPL Week 4 battle, Jibaku's clever plays with Mega Sableye keep the momentum mostly in his favor.
+					In this SPL Week 4 battle, Jibaku's clever plays with Mega Sableye keep the momentum mostly in his favour.
 				</ReplayLink></li>}
 				{this.moreCompetitive && <li><ReplayLink
 					replay={{ id: 'smogtours-uu-36860', format: 'gen6-uu', players: ['IronBullet93', 'Laurel'] }}

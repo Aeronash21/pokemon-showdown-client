@@ -37,7 +37,7 @@ Packaging for Windows
 Packaging for OS X
 ------------------
 
-NOTE: By default, Mac apps will refuse to run, displaying a Gatekeeper warning. Removing the Gatekeeper warning requires an Apple Developer account (costs $99/year) and an annoying notarization process (step 8 to 18).
+NOTE: By default, Mac apps will refuse to run, displaying a Gatekeeper warning. Removing the Gatekeeper warning requires an Apple Developer account (costs $99/year) and an annoying notarisation process (step 8 to 18).
 
 1. Get a copy of node-webkit (build or extract the prebuilt binary)
 
@@ -91,7 +91,7 @@ NOTE: By default, Mac apps will refuse to run, displaying a Gatekeeper warning. 
 
   - right-click, Compress, rename to remove the `.app` part
 
-13. Notarize the app, noting the `RequestUUID`
+13. Notarise the app, noting the `RequestUUID`
 
   - `[USERNAME]` is your Apple Developer account username (should be an email address)
   - `[PASSWORD]` is an app-specific password for your Apple Developer account
@@ -99,9 +99,9 @@ NOTE: By default, Mac apps will refuse to run, displaying a Gatekeeper warning. 
   - `xcrun altool --notarize-app --primary-bundle-id "com.pokemonshowdown.pokemonshowdown" --username "[USERNAME]" --password "[PASSWORD]" --file "Pokemon Showdown.zip"`
   - this will show a `RequestUUID`, which you'll need
 
-14. Wait for the app to notarize (this takes around 10 minutes in my experience)
+14. Wait for the app to notarise (this takes around 10 minutes in my experience)
 
-15. Check the notarization
+15. Check the notarisation
 
   - `[RequestUUID]` is the UUID from above
   - `xcrun altool --notarization-info [RequestUUID] -u "[USERNAME]"`
@@ -111,17 +111,17 @@ NOTE: By default, Mac apps will refuse to run, displaying a Gatekeeper warning. 
     - `Package Invalid` - error messages will be in the `LogFileURL` link
     - `Package Approved` - this is what we're hoping for
 
-16. Staple the notarization
+16. Staple the notarisation
 
   - `xcrun stapler staple "Pokemon Showdown.app"`
 
-17. Validate the notarization
+17. Validate the notarisation
 
   - `spctl -a -vvvv "Pokemon Showdown.app"`
 
 18. Delete the un-stapled zip, and create a new zip
 
-Apple's own documentation on the command-line notarization process might be useful:
+Apple's own documentation on the command-line notarisation process might be useful:
 
 https://developer.apple.com/documentation/xcode/notarizing_macos_software_before_distribution/customizing_the_notarization_workflow
 

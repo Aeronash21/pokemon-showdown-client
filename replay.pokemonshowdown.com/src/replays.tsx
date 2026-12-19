@@ -120,7 +120,7 @@ export class PSReplays extends preact.Component {
 				}
 			});
 		}
-		// load custom colors from loginserver
+		// load custom colours from loginserver
 		Net(`https://${Config.routes.client}/config/colors.json`).get().then(response => {
 			const data = JSON.parse(response);
 			Object.assign(Config.customcolors, data);

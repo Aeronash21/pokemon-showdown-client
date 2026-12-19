@@ -141,7 +141,7 @@ describe('BattleTextParser', {skip: hasBuiltText ? false : 'text data has not be
 		assert.equal(parser.template('start', 'move: Test Move'), 'old\n');
 	});
 
-	it('Dex.text.get returns localized entries with English fallback', () => {
+	it('Dex.text.get returns localised entries with English fallback', () => {
 		global.BattleText.en.Moves.testmove = {name: 'Test Move', desc: 'English description'};
 		global.BattleText.ja.Moves.testmove = {name: 'テスト技', desc: null};
 		global.BattleText.ja.Abilities.levitate = {name: 'ふゆう'};
@@ -356,7 +356,7 @@ describe('BattleTextParser', {skip: hasBuiltText ? false : 'text data has not be
 		assert.equal(parser.extractMessage('|faint|p1a: 팬텀'), '팬텀은 쓰러졌다!\n');
 	});
 
-	it('applies articles, contractions, and capitalization', () => {
+	it('applies articles, contractions, and capitalisation', () => {
 		assert.equal(BattleTextParser.modify('Baie Oran', ['indefinite'], 'fr', 'fs'), 'une Baie Oran');
 		assert.equal(BattleTextParser.modify('Angriff', ['definite', 'accusative'], 'de'), 'den Angriff');
 		assert.equal(BattleTextParser.modify('avversario', ['a', 'definite'], 'it'), "all’avversario");
@@ -371,7 +371,7 @@ describe('BattleTextParser', {skip: hasBuiltText ? false : 'text data has not be
 		);
 	});
 
-	it('uses localized grammar and classified item forms', () => {
+	it('uses localised grammar and classified item forms', () => {
 		global.BattleText.fr = {
 			Default: {default: {
 				addItem: '{POKEMON} obtient {ITEM:indefinite:classified} !',
@@ -393,7 +393,7 @@ describe('BattleTextParser', {skip: hasBuiltText ? false : 'text data has not be
 		);
 	});
 
-	it('uses localized article rules', () => {
+	it('uses localised article rules', () => {
 		global.BattleText.es = {
 			Default: {default: {activateItem: '{ITEM:definite:capitalize} actúa!'}},
 			Items: {mysticwater: {
@@ -407,7 +407,7 @@ describe('BattleTextParser', {skip: hasBuiltText ? false : 'text data has not be
 		);
 	});
 
-	it('uses localized stat grammar', () => {
+	it('uses localised stat grammar', () => {
 		global.BattleText.fr = {
 			Default: {default: {boost: '{STAT:definite:capitalize} de {POKEMON} augmente !'}},
 			TermNames: {stats: 'Stats'},

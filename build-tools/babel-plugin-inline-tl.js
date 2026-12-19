@@ -3,7 +3,7 @@
 // Babel compiles tagged template strings to use globals, which is required by
 // the spec. Unfortunately, this causes bugs when global variable names collide.
 // So we inline `TL` and `eHTML` calls. Not spec compliant but we
-// don't rely on that behavior.
+// don't rely on that behaviour.
 //
 // Must go before @babel/plugin-transform-template-literals.
 module.exports = ({ types: t }) => ({

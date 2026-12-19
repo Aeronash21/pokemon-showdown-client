@@ -518,11 +518,11 @@ export class PSView extends preact.Component {
 	static handleActiveElementChange() {
 		setTimeout(() => {
 			this.updateScrollSnap();
-			// Safari iOS does an annoying thing of centering the textbox. there are
+			// Safari iOS does an annoying thing of centring the textbox. there are
 			// ways to stop it but they're pretty hacky and not exactly what I'm looking for.
 			// see https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/overlays/usePreventScroll.ts
 			// and https://gist.github.com/kiding/72721a0553fa93198ae2bb6eefaa3299
-			// Chrome also centers textboxes, but only if the textbox would be covered up by a keyboard
+			// Chrome also centres textboxes, but only if the textbox would be covered up by a keyboard
 			if (this.narrowMode && this.isRoomTextboxFocused() && !this.isViewportZoomed()) {
 				this.jumpToRoom();
 				requestAnimationFrame(() => {
@@ -1497,7 +1497,7 @@ Supported file types:
 		case 'cmd':
 			const room = PS.getRoom(elem) || PS.mainmenu;
 			if (elem.name === 'send') {
-				// Legacy behavior. Use `data-cmd` or `data-sendraw` once we drop support for the old client.
+				// Legacy behaviour. Use `data-cmd` or `data-sendraw` once we drop support for the old client.
 				if ((room as ChatRoom).pmTarget) {
 					PS.send(elem.value);
 				} else {

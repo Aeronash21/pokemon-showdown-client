@@ -664,7 +664,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	 * Format is the first of two base filters. It constrains results to things
 	 * legal in the format, and affects the default sort.
 	 *
-	 * This string specifically normalizes out generation number and the words
+	 * This string specifically normalises out generation number and the words
 	 * "Doubles" and "Let's Go" from the name.
 	 */
 	format = '' as ID;
@@ -1809,7 +1809,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		// IMPORTANT!
 		// Please do not mark moves as useless if there is any doubt whatsoever.
 		// I don't care if you think it's clutter or whatever. We are not in the
-		// business of taking sides in arguments, or making judgments about
+		// business of taking sides in arguments, or making judgements about
 		// specific metagames. If it could potentially be useful in some metagame,
 		// it is not useless.
 		const dex = this.dex;

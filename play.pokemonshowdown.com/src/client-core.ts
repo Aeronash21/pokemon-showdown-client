@@ -270,7 +270,7 @@ export const PSBackground = new class extends PSStreamModel<string | null> {
 	}
 	extractMenuColors(bgUrl: string) {
 		const changeCount = this.changeCount;
-		// We need the image object to load it on a canvas to detect the main color.
+		// We need the image object to load it on a canvas to detect the main colour.
 		const img = new Image();
 		img.onload = () => {
 			if (changeCount !== PSBackground.changeCount) return;
@@ -353,7 +353,7 @@ PSBackground.subscribe(bgUrl => {
 		document.body.style.backgroundSize = 'cover';
 	}
 
-	// main menu button colors
+	// main menu button colours
 	let cssBuf = ``;
 	let n = 0;
 	if (PSBackground.menuColors) {

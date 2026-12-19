@@ -160,7 +160,7 @@ export class BattleRoom extends ChatRoom {
 	requireForfeit = false;
 	/** should be false if we joined right after accepting or challenging a battle,
 	  * and true if we refreshed and rejoined a battle.
-		* null = initializing, we don't know yet */
+		* null = initialising, we don't know yet */
 	rejoining: boolean | null = null;
 	overlayActive: 'move' | 'switch' | null = null;
 
@@ -377,7 +377,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				const index1 = html.indexOf('<script type="text/plain" class="battle-log-data">');
 				const index2 = html.indexOf('<script type="text/plain" class="log">');
 				if (index1 < 0 && index2 < 0) {
-					PS.alert(TL`Unrecognized HTML file: Only replay files are supported.`);
+					PS.alert(TL`Unrecognised HTML file: Only replay files are supported.`);
 					return;
 				}
 				if (index1 >= 0) {
@@ -1147,7 +1147,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				</div>}
 				{room.overlayActive === 'switch' && <div class="switchcontrols">
 					{canShift && (
-						<button data-cmd="/shift">{TL`[Move to center]`}</button>
+						<button data-cmd="/shift">{TL`[Move to centre]`}</button>
 					)}
 					{this.renderSwitchMenu(request, choices)}
 				</div>}
@@ -1165,7 +1165,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 			<div class="switchcontrols">
 				{canShift && [
 					<h3 class="shiftselect">{TL`[Shift]`}</h3>,
-					<button data-cmd="/shift">{TL`[Move to center]`}</button>,
+					<button data-cmd="/shift">{TL`[Move to centre]`}</button>,
 				]}
 				<h3 class="switchselect">{TL`[Switch]`}</h3>
 				{this.renderSwitchMenu(request, choices)}

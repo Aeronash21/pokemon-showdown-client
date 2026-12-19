@@ -180,7 +180,7 @@ Storage.bg = {
 	},
 	extractMenuColors: function (bgUrl, bgid, noSave) {
 		var changeCount = this.changeCount;
-		// We need the image object to load it on a canvas to detect the main color.
+		// We need the image object to load it on a canvas to detect the main colour.
 		var img = new Image();
 		img.onload = function () {
 			// in case ColorThief throws from canvas,
@@ -771,7 +771,7 @@ Storage.loadRemoteTeams = function (after) {
 				var curTeam = Storage.teams[j];
 				var match = Storage.compareTeams(team, curTeam);
 				if (match === true) {
-					// prioritize locally saved teams over remote
+					// prioritise locally saved teams over remote
 					// as so to not overwrite changes
 					matched = true;
 					break;

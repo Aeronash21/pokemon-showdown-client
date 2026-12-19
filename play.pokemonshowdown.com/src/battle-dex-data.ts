@@ -1563,7 +1563,7 @@ export class Species implements Effect {
 	readonly bst: number;
 	readonly weightkg: number;
 
-	// flavor data
+	// flavour data
 	readonly heightm: number;
 	readonly gender: GenderName;
 	readonly color: string;

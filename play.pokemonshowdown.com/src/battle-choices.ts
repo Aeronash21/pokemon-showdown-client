@@ -319,7 +319,7 @@ export class BattleChoiceBuilder {
 			}
 		} else if (choice.choiceType === 'shift') {
 			if (this.index() === 1) {
-				return "Only Pokémon not already in the center can shift to the center";
+				return "Only Pokémon not already in the centre can shift to the centre";
 			}
 		}
 		this.choices.push(this.stringChoice(choice));

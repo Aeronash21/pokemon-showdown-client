@@ -368,7 +368,7 @@ if (!Function.prototype.bind) {
 			return name;
 		},
 		/**
-		 * Initialize the entire app: Set up all the views.
+		 * Initialise the entire app: Set up all the views.
 		 */
 		renderPanel: function(index, panelType, options, first) {
 			if (first) {
@@ -404,7 +404,7 @@ if (!Function.prototype.bind) {
 			return this.panels[index] = new panelType(options);
 		},
 		/**
-		 * Initialize the entire app: Set up all the views.
+		 * Initialise the entire app: Set up all the views.
 		 */
 		initializePanels: function(name, fragment, args) {
 			// global

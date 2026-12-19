@@ -418,7 +418,7 @@ export class BattleTextParser {
 		}
 
 		const has = (modifier: string) => modifiers.includes(modifier);
-		// Names without localized grammar metadata default to masculine singular
+		// Names without localised grammar metadata default to masculine singular
 		let plural = category.endsWith('p');
 		const uncountable = category.endsWith('u');
 		let feminine = category.startsWith('f');

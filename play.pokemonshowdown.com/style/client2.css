@@ -522,7 +522,7 @@ summary:hover .expandbutton,
 	color: #661111;
 }
 .collapsed .minimizebutton .fa-minus-circle:before {
-	/** replace the minus with a plus when PM is minimized */
+	/** replace the minus with a plus when PM is minimised */
 	content: "\f055";
 }
 
@@ -1053,7 +1053,7 @@ form.menugroup {
 	text-shadow: 0 -1px 0 hsl(210,40%,10%);
 	box-shadow: 0 1px 2px rgba(0,0,0,.2), inset 0 1px 1px rgba(255,255,255,.8);
 
-	/* default colors */
+	/* default colours */
 	color: #FFFFFF;
 	border: solid 1px #AAAAAA;
 	background: #779EC5;
@@ -2137,7 +2137,7 @@ pre.textbox.textbox-empty[placeholder]:before {
 	margin-top: 4px;
 	box-shadow: 0 1px 2px rgba(0,0,0,.2), inset 0 -1px 2px rgba(255,255,255,1);
 
-	/* default colors */
+	/* default colours */
 	color: #000000;
 	border: solid 1px #AAAAAA;
 	background: #e3e3e3;

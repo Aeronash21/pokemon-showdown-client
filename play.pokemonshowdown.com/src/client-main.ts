@@ -551,7 +551,7 @@ class PSTeams extends PSStreamModel<'team' | 'format'> {
 					if (compare === 'rename') {
 						if (!localTeam.name.endsWith(' (local version)')) localTeam.name += ' (local version)';
 					} else if (compare) {
-						// prioritize locally saved teams over remote
+						// prioritise locally saved teams over remote
 						// as so to not overwrite changes
 						matched = true;
 						localTeam.teamid = team.teamid;
@@ -873,7 +873,7 @@ class PSServer {
 			type: 'staff',
 			order: 106,
 		},
-		// by default, unrecognized ranks go here, between driver and bot
+		// by default, unrecognised ranks go here, between driver and bot
 		'*': {
 			name: "Bot (*)",
 			order: 109,
@@ -1065,7 +1065,7 @@ export class PSRoom extends PSStreamModel<Args | null> implements RoomOptions {
 	/**
 	 * Preact means that the DOM state lags behind the app state. This means
 	 * rooms frequently have `display: none` at the time we want to focus them.
-	 * And popups sometimes initialize hidden, to calculate their position from
+	 * And popups sometimes initialise hidden, to calculate their position from
 	 * their width/height without flickering. But hidden HTML elements can't be
 	 * focused, so this is a note-to-self to focus the next time they can be.
 	 */
@@ -1187,7 +1187,7 @@ export class PSRoom extends PSStreamModel<Args | null> implements RoomOptions {
 	/**
 	 * By default, a reconnected room will receive the init message as a bunch
 	 * of `receiveLine`s as normal. Before that happens, handleReconnect is
-	 * called, and you can return true to stop that behavior. You could also
+	 * called, and you can return true to stop that behaviour. You could also
 	 * prep for a bunch of `receiveLine`s and then not return anything.
 	 */
 	handleReconnect(msg: string): boolean | void {}
@@ -1297,12 +1297,12 @@ export class PSRoom extends PSStreamModel<Args | null> implements RoomOptions {
 			const targetRoom = roomid ? PS.rooms[roomid] : this;
 			if (!targetRoom) return this.errorReply(`Room '${roomid}' not found.`);
 			if (PS.isPanel(targetRoom)) {
-				this.errorReply(`'${roomid}' is already maximized.`);
+				this.errorReply(`'${roomid}' is already maximised.`);
 			} else if (!PS.isPopup(targetRoom)) {
 				PS.moveRoom(targetRoom, 'left', false, 0);
 				PS.update();
 			} else {
-				this.errorReply(`'${roomid}' is a popup and can't be maximized.`);
+				this.errorReply(`'${roomid}' is a popup and can't be maximised.`);
 			}
 		},
 		'logout'() {

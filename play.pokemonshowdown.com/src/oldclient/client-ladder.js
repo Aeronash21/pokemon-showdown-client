@@ -68,7 +68,7 @@
 				if (target) {
 					// normally i'd use jquery but jquery's scroll is more finicky
 					// and less consistent.
-					// This brings it into view centered every time
+					// This brings it into view centred every time
 					target.scrollIntoView();
 				}
 				break;

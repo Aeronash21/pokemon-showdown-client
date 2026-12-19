@@ -18,7 +18,7 @@ Oh, wait, that wasn't the kind of rules we're talking about? Well, PS still rule
 
 5. **Moderators have discretion**. Moderators can punish anything they think is wrong, even if it's not on this list. If you disagree with a moderator ruling, appeal using [the appeal form](https://play.pokemonshowdown.com/view-help-request--appeal).
 
-(Note: The First Amendment does not apply to PS, since PS is not a government organization.)
+(Note: The First Amendment does not apply to PS, since PS is not a government organisation.)
 
 ## Chat rules
 

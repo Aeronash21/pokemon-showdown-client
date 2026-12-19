@@ -303,7 +303,7 @@ export class BattleLog {
 			return;
 
 		case 'unlink': {
-			// |unlink| is deprecated in favor of |hidelines|
+			// |unlink| is deprecated in favour of |hidelines|
 			if (window.PS?.prefs?.nounlink || window.Dex?.prefs?.nounlink) return;
 			const user = toID(args[2]) || toID(args[1]);
 			this.unlinkChatFrom(user);
@@ -454,8 +454,8 @@ export class BattleLog {
 					"Yo Mama so stinky, her damaging moves have a 10% chance to make the opponent flinch!",
 					"Yo Mama so old, she has the NPCs from Legends Arceus in her yearbook!",
 					"Yo Mama so stupid, she's still trying to find Rhydon!",
-					"Yo Mama so stupid, she asked if the Insect Plate comes with an appetizer!",
-					"Yo Mama so bad, she got her Stunfisk paralyzed!",
+					"Yo Mama so stupid, she asked if the Insect Plate comes with an appetiser!",
+					"Yo Mama so bad, she got her Stunfisk paralysed!",
 					"Yo Mama so nasty, Black Sludge heals her 1/16th!",
 					"Yo Mama so stupid, she gave her Bisharp Black Sludge!",
 					"Yo Mama so stupid, she runs a suboptimal EV spread on her Tera Poison Calm Mind Chimecho, making it faint to a Choice Banded Dragonite Tera Normal Extreme Speed!",
@@ -535,7 +535,7 @@ export class BattleLog {
 					"Conkeldurr? I hardly know 'er!",
 					"Weavile? No, I don't think we are.",
 					"Dragapult? Doesn't seem very efficient, don't they usually have wheels?",
-					"Dragonite? Sounds like it'd be hard with all that heavy armor.",
+					"Dragonite? Sounds like it'd be hard with all that heavy armour.",
 					"How do you play whack-a-mole with a Fighting-type? Hit 'm on top!",
 					"I don't know who made Pokemon Go, but I'm trying to figure out how to make them Pokemon Go to the polls!",
 					"Gholdengo? Yeah, it should gholden-go somewhere else.",
@@ -567,7 +567,7 @@ export class BattleLog {
 					"What do ghosts build at Christmastime? Gengar-bread houses!",
 					"What street does Voltorb live on? Elect Road!",
 					"I told a Hitmonlee some of my jokes. He really got a kick out of them!",
-					"What's a Hitmonchan's favorite holiday? Boxing Day!",
+					"What's a Hitmonchan's favourite holiday? Boxing Day!",
 					"Did you know Galarian Weezing doesn't know how to drive? It always puts the car in Neutral before stepping on the Gas!",
 					"How can you tell if a Poison-type has asthma? See if it's Weezing!",
 					"What Pokémon loves to find you when you hide? Seaking!",
@@ -577,7 +577,7 @@ export class BattleLog {
 					"What Pokémon does Aladdin ride? A Magikarpet!",
 					"What do you get if you cut a Gyarados in half? Gyara-uno!",
 					"What do you call a Lapras carrying a gun? The Glock Ness Monster!",
-					"What's a Ditto's favorite food? Impasta!",
+					"What's a Ditto's favourite food? Impasta!",
 					"Flareon? They should turn the flare off!",
 					"Where does a 1000-pound Snorlax sleep? Anywhere it wants!",
 					"Zapdos? Zap those what?",
@@ -593,7 +593,7 @@ export class BattleLog {
 					"Why did the Kartana faint to Bullet Punch? Because Scizor beats paper!",
 					"Sometimes I put lava in my gas tank. It really makes Magcargo!",
 					"I wrote my Ice-type friend a letter. I hope it gets Delibird!",
-					"What's a Mantine's favorite type of cheese? Mantaray Jack!",
+					"What's a Mantine's favourite type of cheese? Mantaray Jack!",
 					"What kind of bird is Skarmory? A Roost-er!",
 					"My friend caught a Porygon. I also did, but he got jealous when I told him I caught a Porygon too!",
 					"What do you name a Smeargle that can't use Sketch anymore? Drew!",
@@ -601,10 +601,10 @@ export class BattleLog {
 					"The classic Suicune set has a Water move, Calm Mind, and Sleep Talk. That's only 3 moves, but I'm sure you can figure out the Rest!",
 					"I went to one of Lugia's parties once. It was an Aero-blast!",
 					"What do pseudo-Legendaries pave their roads with? Tyrani-tar!",
-					"What's Ho-Oh's favorite food? Hot wings!",
+					"What's Ho-Oh's favourite food? Hot wings!",
 					"How often does Celebi travel? From time to time!",
 					"What's on a Grass-type's bathroom floor? Scep-tiles!",
-					"What's Blaziken's favorite food? Fried chicken!",
+					"What's Blaziken's favourite food? Fried chicken!",
 					"Why doesn't Swampert go outside? Because it can't touch grass!",
 					"How do I know my jokes are good? I told them to a Mightyena and it couldn't stop laughing!",
 					"What kind of Poké Ball do you catch Dustox in? A mothball!",
@@ -612,7 +612,7 @@ export class BattleLog {
 					"Why was the evolving Surskit brought before a court? It was Masqu-arraigned!",
 					"Gardevoir? What's a voir and why should I guard it?",
 					"I moved in with a Breloom, but the apartment didn't have mushroom!",
-					"What's a Hariyama's favorite Pokémon games? Ultra SuMo!",
+					"What's a Hariyama's favourite Pokémon games? Ultra SuMo!",
 					"I took my Delcatty to the vet because I thought it was going blind, but it had Normal-eyes!",
 					"What's Sableye's zodiac sign? Gem-in-eye!",
 					"What do you call a Medicham that's lost its pants? Yogi Bare!",
@@ -625,7 +625,7 @@ export class BattleLog {
 					"It takes a human 5 minutes to walk a block, but for Spinda it takes half an hour. The difference is staggering!",
 					"That cloud Pokémon acts innocent, but I know it has an Altaria motive!",
 					"Zangoose? It doesn't look like a goose at all!",
-					"What are Solrock's favorite music genres? Soul and rock!",
+					"What are Solrock's favourite music genres? Soul and rock!",
 					"They hate on you when you're a Barboach, but everyone wants to be your friend when you pull up Whis-cash!",
 					"What does a Lileep get from Dairy Queen? A Cra-Dilly Bar!",
 					"I know a way you can see invisible Kecleons, but that's beyond the Scope of this joke!",
@@ -689,13 +689,13 @@ export class BattleLog {
 					"I'd make a joke about Cobalion, but it's un-Justified!",
 					"What did Zekrom do when it was unhappy with its working conditions? It went on Bolt Strike!",
 					"Everyone plays Meloetta in exactly the same way. It's always the same old song and dance!",
-					"What's a Chesnaught's favorite Nature? Naughty!",
+					"What's a Chesnaught's favourite Nature? Naughty!",
 					"Which part of Doublade is most dangerous? Da blade!",
 					"I'd say I'm a Pyroar, but I'd be lion!",
 					"Why does Talonflame laugh in the face of danger? Because it's a Brave Bird!",
 					"I stole a Delphox's wand, but it got me in a stick-y situation!",
-					"What are Aegislash's favorite Pokémon games? Sword and Shield!",
-					"What do you call it when you do a favor for a Malamar and it wants one in return? Squid pro quo!",
+					"What are Aegislash's favourite Pokémon games? Sword and Shield!",
+					"What do you call it when you do a favour for a Malamar and it wants one in return? Squid pro quo!",
 					"I'm making an 8-bit game featuring Sylveon. It looks cute when it's Pixilated!",
 					"Why did Tyrantrum get its license taken away? It kept getting in T-wrecks!",
 					"Why does Goodra have such good fashion sense? Because it's always got the drip!",
@@ -705,7 +705,7 @@ export class BattleLog {
 					"I've never met an Yveltal. I don't know Y!",
 					"Why does Zygarde-Complete work so hard? Because it always gives 100%!",
 					"Why does Diancie have such good synergy with Ghost-types? Because diamonds are a ghoul's best friend!",
-					"What's Hoopa's favorite video game? Portal!",
+					"What's Hoopa's favourite video game? Portal!",
 					"Why did Hoopa-Unbound get put into the Prison Bottle? Because it was armed and dangerous!",
 					"What do you call a joke about Volcanion? A wisecrack-a-toa!",
 					"Why does no one make friends with Incineroar? It's too Intimidating!",
@@ -714,7 +714,7 @@ export class BattleLog {
 					"Why are Wishiwashi so smart? They swim in schools!",
 					"What do you call it when Ribombee gets a free turn? A sticky situation!",
 					"Why are Mudsdales so strong? They have horsepower!",
-					"What's Araquanid's favorite candy? Bubble gum!",
+					"What's Araquanid's favourite candy? Bubble gum!",
 					"I had a Salazzle girlfriend once, but I broke it off because she was too toxic!",
 					"Why do they call it Comfey when every time someone sends it out it becomes the most stressful game of my life?",
 					"Why did the Golisopod make an emergency exit from the job interview? It made a bad First Impression!",
@@ -743,7 +743,7 @@ export class BattleLog {
 					"A Flapple a day keeps the doctor away, as long as its attacks don't miss!",
 					"Why are my jokes so popular on Galar's Route 8? Because Sandaconda don't want none unless you got puns, hun!",
 					"My Cramorant was about to win a match, but then it choked!",
-					"What's Toxtricity's favorite Tera type? Rock!",
+					"What's Toxtricity's favourite Tera type? Rock!",
 					"Why does Centiskorch hate wearing Heavy-Duty Boots? By the time it's finished putting them all on, the battle's already over!",
 					"I've heard a lot of gossip about Polteageist, but I don't want to spill the tea!",
 					"Who hosts tea parties in Wonderland and bounces back hazard moves? The Mad Hatterene!",
@@ -755,10 +755,10 @@ export class BattleLog {
 					"I'd tell a joke about Runerigus, but the real joke is its evolution method!",
 					"Plenty of Pokémon have ridiculous numbers of alternate forms, but Alcremie takes the cake!",
 					"Can any Pokémon besides Tapu Lele set Psychic Terrain? Yes Indeedee!",
-					"What's a Copperajah's favorite kind of music? Heavy Metal!",
+					"What's a Copperajah's favourite kind of music? Heavy Metal!",
 					"Why did Dracovish get evicted from OU? It wouldn't pay the Fishious Rent!",
 					"Have you seen Duraludon's Gigantamax form? It really towers over you!",
-					"What's Dragapult's favorite game to play at a bar? Dragon Darts!",
+					"What's Dragapult's favourite game to play at a bar? Dragon Darts!",
 					"I'd tell you a joke about Zamazenta, but I'm pressed for time!",
 					"Why should you always run Zacian-Crowned? Because it has great STAB!",
 					"Originally the Gen 8 designers weren't going to add a generational mechanic, but Eternatus convinced them to make Dynamax canon!",
@@ -767,7 +767,7 @@ export class BattleLog {
 					"I'd make a joke about Spectrier, but that would be beating a dead horse!",
 					"Make sure to never insult Ursaluna—last time I burned it, it swept my whole team!",
 					"Don't go near Ursaluna-Bloodmoon—it's a total lunatic!",
-					"You'd think Basculegion would be uncomfortable traveling forward in time hundreds of years, but don't worry—it's adaptable!",
+					"You'd think Basculegion would be uncomfortable travelling forward in time hundreds of years, but don't worry—it's adaptable!",
 					"You have to use Strong Style Barb Barrage 20 times to evolve Hisuian Qwilfish? That seems like Overqwil to me!",
 					"Did you know that Meowscarada is really good at baking bread? Apparently it has a special Flour Trick!",
 					"I've got a ton of Skeledirge jokes. A skele-ton!",
@@ -776,7 +776,7 @@ export class BattleLog {
 					"Why did the baker get a Fidough? He kneaded one!",
 					"How do you know Dachsbun has a good pedigree? It's pure bread!",
 					"Why did the Garganacl ragequit while losing a battle? Because it was salty!",
-					"You're telling me Ceruledge has dark purple armor and blue flaming swords for hands? What an edgelord!",
+					"You're telling me Ceruledge has dark purple armour and blue flaming swords for hands? What an edgelord!",
 					"You should try using Electromorphosis Bellibolt—its damage output is shocking!",
 					"I tried using Klawf on a stall team, but it was Klawful!",
 					"Rabsca told me its true body was inside the ball it's holding. I thought that was a load of crap!",
@@ -787,7 +787,7 @@ export class BattleLog {
 					"Why couldn't the Cyclizar stand up? It was two-tired!",
 					"Why does Houndstone press F? To pay its Last Respects!",
 					"Those entry hazards are nice, why not put up Glim-more-a' them?",
-					"Why did Dondozo get demonetized on YouTube? It wouldn't stop cursing!",
+					"Why did Dondozo get demonetised on YouTube? It wouldn't stop cursing!",
 					"Have you heard the joke about Farigiraf's neck? It's a long one!",
 					"What do you call a Dudunsparce that gets faster when it's hit with a Dark move? A Rattled-snake!",
 					"What do you call a Dunsparce? No, really, I'm curious.",
@@ -1460,7 +1460,7 @@ export class BattleLog {
 			throw new Error('sanitizeHTML requires caja');
 		}
 
-		// By default, Caja will ban any HTML tags it doesn't recognize.
+		// By default, Caja will ban any HTML tags it doesn't recognise.
 		// Additional HTML tags to allow:
 		Object.assign(html4.ELEMENTS, {
 			marquee: 0,
@@ -1474,7 +1474,7 @@ export class BattleLog {
 			twitch: 0,
 		});
 
-		// By default, Caja will ban any attributes it doesn't recognize.
+		// By default, Caja will ban any attributes it doesn't recognise.
 		// Additional attributes to allow:
 		Object.assign(html4.ATTRIBS, {
 			// See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/marquee
@@ -1513,8 +1513,8 @@ export class BattleLog {
 		// `tagPolicy`, being replaced by the {tagName, attribs} returned.
 		// Returning `undefined` means that the tag will be removed entirely.
 
-		// We run Caja's built-in tag sanitization in the first line of our
-		// custom tagPolicy, and its attribs sanitization midway through, with
+		// We run Caja's built-in tag sanitisation in the first line of our
+		// custom tagPolicy, and its attribs sanitisation midway through, with
 		// `sanitizeAttribs`.
 
 		// (n.b. tag contents etc can't be modified in this step.)

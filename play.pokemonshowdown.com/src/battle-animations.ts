@@ -853,7 +853,7 @@ export class BattleScene implements BattleSceneStub {
 	rebuildTooltips() {
 		let tooltipBuf = '';
 		const tooltips = this.battle.gameType === 'freeforall' ? {
-			// FFA battles are visually rendered as triple battle with the center slots empty
+			// FFA battles are visually rendered as triple battle with the centre slots empty
 			// so we swap the 2nd and 3rd tooltips on each side
 			p2b: { top: 70, left: 250, width: 80, height: 100, tooltip: 'activepokemon|1|1' },
 			p2a: { top: 90, left: 390, width: 100, height: 100, tooltip: 'activepokemon|1|0' },

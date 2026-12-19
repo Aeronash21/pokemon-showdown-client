@@ -48,9 +48,9 @@ You can change your avatar by clicking on your name and then clicking your curre
 
 You can usually type `/help` followed by a command (such as entering in `/help ds`) to learn more about it.
 
-### How do I get a new name color?
+### How do I get a new name colour?
 
-It is not possible to change a username color. To get a new color you must change your username as colors are tied to usernames. This is because we calculate colors from usernames directly when they're displayed, and so the colors are never actually sent anywhere.
+It is not possible to change a username colour. To get a new colour you must change your username as colours are tied to usernames. This is because we calculate colours from usernames directly when they're displayed, and so the colours are never actually sent anywhere.
 
 ### How do I add a Pokémon to my avatar? / How do I get a custom avatar?
 
@@ -117,7 +117,7 @@ GXE stands for Glicko X-Act Estimate. The number shown is the estimated percent 
 
 ### What is a suspect test?
 
-A suspect test is a ladder where the tier is testing a specific move, Pokémon, or ability to see if it is overcentralizing or outright broken in a given mode. Reaching a specific GXE and number of battles would allow a user to vote on the suspect test and have their opinion be calculated in the tiering results.
+A suspect test is a ladder where the tier is testing a specific move, Pokémon, or ability to see if it is overcentralising or outright broken in a given mode. Reaching a specific GXE and number of battles would allow a user to vote on the suspect test and have their opinion be calculated in the tiering results.
 
 ### What is a good moveset for x?
 
@@ -163,7 +163,7 @@ Certain rare Pokemon are "shiny-locked", meaning that their shiny forms have nev
 
 ### My Pokemon has no illegal moves, a legal ability, and it isn't improperly shiny. Why is it illegal?
 
-Often a Pokemon can legally fulfill multiple conditions individually, such as a learned move and shininess, but certain combinations are incompatible (impossible to have at the same time).
+Often a Pokemon can legally fulfil multiple conditions individually, such as a learned move and shininess, but certain combinations are incompatible (impossible to have at the same time).
 
 For example, Fly Pikachu is legal, and so is Extreme Speed Pikachu, but one Pikachu can't legally have both moves. Pikachu only gets each move by event, and by different events, so no event Pikachu knows both moves. You can use `/learn Pokemon, move` to see how a Pokemon learns a move, and `/learn Pokemon, move1, move2` to see if multiple moves are compatible on it.
 

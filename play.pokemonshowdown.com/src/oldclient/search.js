@@ -18,7 +18,7 @@
 		this.$viewport = (viewport ? $(viewport) : $(window));
 
 		this.urlRoot = '';
-		this.q = undefined; // uninitialized
+		this.q = undefined; // uninitialised
 		this.exactMatch = false;
 
 		this.resultSet = null;

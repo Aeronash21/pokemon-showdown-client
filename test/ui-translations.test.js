@@ -8,7 +8,7 @@ const {
 } = require('../build-tools/translations.mts');
 const { TLCalls } = require('../build-tools/tl-calls.mts');
 
-describe('UI translation catalogs', () => {
+describe('UI translation catalogues', () => {
 	it('discovers tagged strings and contextual calls without treating effects as UI text', () => {
 		const calls = TLCalls.fromSource(`
 			const greeting = TL\`Hello \${name}!\`;
@@ -99,7 +99,7 @@ describe('UI translation catalogs', () => {
 		assert.match(updated.source, /"unused": null, \/\/ NOT USED/);
 	});
 
-	it('synchronizes missing entries and shared comments while preserving locale comments', () => {
+	it('synchronises missing entries and shared comments while preserving locale comments', () => {
 		const template = `import type { TranslationCatalog } from '../build-tools/translations.mts';
 
 export const translations: TranslationCatalog = {
@@ -138,9 +138,9 @@ export const translations: TranslationCatalog = {
 		});
 	});
 
-	it('keeps checked-in calls, template, and locale catalogs synchronized', () => {
+	it('keeps checked-in calls, template, and locale catalogues synchronised', () => {
 		const calls = updateTranslationFiles();
-		// the shared catalog only exists on branches carrying translations
+		// the shared catalogue only exists on branches carrying translations
 		const sharedFile = path.resolve(__dirname, '../caches/pokemon-showdown/data/text/fr/ui.ts');
 		const shared = fs.existsSync(sharedFile) ? ParsedCatalog.evaluate(fs.readFileSync(sharedFile, 'utf8')) : {};
 		const client = ParsedCatalog.evaluate(fs.readFileSync(path.resolve(__dirname, '../translations/fr.ts'), 'utf8'));

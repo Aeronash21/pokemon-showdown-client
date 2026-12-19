@@ -103,13 +103,13 @@ export class ChatRoom extends PSRoom {
 
 		case 'join': case 'j': case 'J':
 			this.addUser(args[1]);
-			if (this.battle) break; // TODO: centralize in battle-log or something
+			if (this.battle) break; // TODO: centralise in battle-log or something
 			this.showJoinLeave("join", args[1], args[0] === "J");
 			return true;
 
 		case 'leave': case 'l': case 'L':
 			this.removeUser(args[1]);
-			if (this.battle) break; // TODO: centralize in battle-log or something
+			if (this.battle) break; // TODO: centralise in battle-log or something
 			this.showJoinLeave("leave", args[1], args[0] === "L");
 			return true;
 
@@ -740,7 +740,7 @@ export class ChatRoom extends PSRoom {
 		// Protocol documentation: https://github.com/smogon/pokemon-showdown-client/pull/1799
 
 		if (!challenge) {
-			// rejected or canceled.
+			// rejected or cancelled.
 			// plausibly due to a server bug, SENDER may be wrong in this case
 			// (when we reject, we are SENDER; when we cancel, we are not)
 			this.challenged = null;

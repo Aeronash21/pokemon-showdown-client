@@ -177,7 +177,7 @@ export const defaultRules = {
 	"@stylistic/jsx-function-call-newline": "off",
 	"@stylistic/jsx-child-element-spacing": "error",
 	"no-restricted-syntax": ["error",
-		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialize, just use a string" },
+		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialise, just use a string" },
 	],
 
 	// whitespace
@@ -319,7 +319,7 @@ export const defaultRulesES3 = {
 	}],
 	"no-restricted-syntax": ["error",
 		{ selector: "TaggedTemplateExpression", message: "Not supported by ES3" },
-		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialize, just use a string" },
+		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialise, just use a string" },
 	],
 	"no-restricted-properties": ["error",
 		{ object: "Object", property: "defineProperty", message: "Not in ES3" },
@@ -356,7 +356,7 @@ export const defaultRulesES3TSChecked = {
 		"YieldExpression", "AwaitExpression", "BigIntLiteral",
 		{ selector: "MethodDefinition[kind='get']", message: "Getters cannot be compiled to ES3" },
 		{ selector: "Property[kind='get']", message: "Getters cannot be compiled to ES3" },
-		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialize, just use a string" },
+		{ selector: "CallExpression[callee.name='Symbol']", message: "Annoying to serialise, just use a string" },
 	],
 	"no-restricted-properties": ["error",
 		{ object: "Object", property: "defineProperty", message: "Not in ES3" },

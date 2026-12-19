@@ -340,7 +340,7 @@ export const translations: TranslationCatalog = {
 	// TRANSLATORS: Also replaces "[Switch]" in phases where switching isn't possible
 	// TRANSLATORS: This is "PKMN" on older cart, and "Pokémon" on modern cart
 	"[Team]": null,
-	// TRANSLATORS: The Triples "move to center" button
+	// TRANSLATORS: The Triples "move to centre" button
 	// TRANSLATORS: This is "SHIFT" on older cart; Triples doesn't exist on modern cart
 	"[Shift]": null,
 
@@ -377,7 +377,7 @@ export const translations: TranslationCatalog = {
 	"[Go to turn]": null,
 	"[Skip]": null,
 	"[Skip animation]": null,
-	"[Move to center]": null,
+	"[Move to centre]": null,
 	"[Upload and share replay]": null,
 	"[Replay]": null,
 	"(closes this battle)": null,
@@ -396,7 +396,7 @@ export const translations: TranslationCatalog = {
 	"Error": null,
 	"The battle you're looking for has expired. Battles expire after 15 minutes of inactivity unless they're saved.": null,
 	"In the future, remember to click \"Save replay\" to save a replay permanently.": null,
-	"Unrecognized HTML file: Only replay files are supported.": null,
+	"Unrecognised HTML file: Only replay files are supported.": null,
 	"You are still in {ROOM}": null,
 	"Battle \"{INPUT}\" not found": null,
 	"Uploaded replay": null,

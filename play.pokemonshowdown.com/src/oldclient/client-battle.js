@@ -1534,7 +1534,7 @@
 				}
 				var index1 = html.indexOf('<script type="text/plain" class="battle-log-data">');
 				var index2 = html.indexOf('<script type="text/plain" class="log">');
-				if (index1 < 0 && index2 < 0) return alert("Unrecognized HTML file: Only replay files are supported.");
+				if (index1 < 0 && index2 < 0) return alert("Unrecognised HTML file: Only replay files are supported.");
 				if (index1 >= 0) {
 					html = html.slice(index1 + 50);
 				} else if (index2 >= 0) {

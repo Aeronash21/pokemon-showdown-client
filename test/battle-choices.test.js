@@ -119,7 +119,7 @@ describe('BattleChoiceBuilder', () => {
 	});
 
 	describe('addChoices', () => {
-		it('should deserialize comma-separated choices', () => {
+		it('should deserialise comma-separated choices', () => {
 			const request = moveRequest([
 				pokemon('Charizard'),
 				pokemon('Blastoise'),
@@ -138,7 +138,7 @@ describe('BattleChoiceBuilder', () => {
 			assert.deepEqual(choices.alreadySwitchingIn, [3]);
 		});
 
-		it('should deserialize and complete compact team choices', () => {
+		it('should deserialise and complete compact team choices', () => {
 			const request = teamRequest([
 				pokemon('Pikachu'),
 				pokemon('Raichu'),
@@ -155,7 +155,7 @@ describe('BattleChoiceBuilder', () => {
 			assert.equal(choices.isDone(), true);
 		});
 
-		it('should deserialize and complete bracketed team choices', () => {
+		it('should deserialise and complete bracketed team choices', () => {
 			const request = teamRequest([
 				pokemon('Pikachu'),
 				pokemon('Raichu'),
@@ -172,7 +172,7 @@ describe('BattleChoiceBuilder', () => {
 			assert.equal(choices.isDone(), true);
 		});
 
-		it('should deserialize a named team choice', () => {
+		it('should deserialise a named team choice', () => {
 			const request = teamRequest([
 				pokemon('Pikachu'),
 				pokemon('Raichu'),
@@ -214,7 +214,7 @@ describe('BattleChoiceBuilder', () => {
 			assert.equal(choices.isDone(), true);
 		});
 
-		it('should serialize automatic choices', () => {
+		it('should serialise automatic choices', () => {
 			for (const automaticChoice of ['auto', 'default']) {
 				const choices = new BattleChoiceBuilder(switchRequest([
 					pokemon('Pikachu'),
@@ -230,7 +230,7 @@ describe('BattleChoiceBuilder', () => {
 			}
 		});
 
-		it('should serialize an automatic choice after explicit choices', () => {
+		it('should serialise an automatic choice after explicit choices', () => {
 			const request = moveRequest([
 				pokemon('Charizard'),
 				pokemon('Blastoise'),
@@ -247,7 +247,7 @@ describe('BattleChoiceBuilder', () => {
 			assert.equal(choices.isDone(), true);
 		});
 
-		it('should remain incomplete after a partial serialized choice', () => {
+		it('should remain incomplete after a partial serialised choice', () => {
 			const request = moveRequest([
 				pokemon('Charizard'),
 				pokemon('Blastoise'),

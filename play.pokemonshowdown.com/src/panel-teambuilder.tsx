@@ -22,7 +22,7 @@ class TeambuilderRoom extends PSRoom {
 	/**
 	 * - `""` - all
 	 * - `"gen[NUMBER][ID]"` - format folder
-	 * - `"gen[NUMBER]"` - uncategorized gen folder
+	 * - `"gen[NUMBER]"` - uncategorised gen folder
 	 * - `"[ID]/"` - folder
 	 * - `"/"` - not in folder
 	 */

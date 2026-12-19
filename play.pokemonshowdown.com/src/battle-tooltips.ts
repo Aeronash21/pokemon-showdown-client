@@ -3023,7 +3023,7 @@ export class BattleTooltips {
 	 * PokeRogue formats (and Chaos): a Pokémon's passive. Your own come from the server; others'
 	 * from the battle (it's shown when the Pokémon comes in: |-start|POKEMON|ABILITY|[silent]).
 	 * Before then, it's the one its species has: "likely", as its player can turn it off (and
-	 * not where it can be any ability: PokeRogue AAA, randomizers).
+	 * not where it can be any ability: PokeRogue AAA, randomisers).
 	 */
 	getPassiveText(clientPokemon: Pokemon | null, serverPokemon?: ServerPokemon | null) {
 		let passive = '';
@@ -3817,7 +3817,7 @@ export function BattleStatOptimizer(set: Dex.PokemonSet, formatid: ID) {
 	for (const stat of Dex.statNames) {
 		origLeftoverEVs -= origSpread.evs?.[stat] || 0;
 	}
-	// Only check for optimizations if EVs are completed
+	// Only check for optimisations if EVs are completed
 	if (origLeftoverEVs > (useStatPoints ? 2 : 4)) return null;
 
 	// Can't move the plus if it boosts its stat past normal EV limit

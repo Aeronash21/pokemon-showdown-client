@@ -515,7 +515,7 @@
 
 					if (this.curSearchVal) {
 						// If a Pokemon hasn't been given a nickname, species is omitted
-						// from the packed team.team in favor of the name field
+						// from the packed team.team in favour of the name field
 						// since the name defaults to the species' display name.
 						// While eliminating this redundancy between name and species
 						// helps with packed team size, the display name unfortunately
@@ -1890,7 +1890,7 @@
 				return;
 			}
 
-			// We fetch this as 'text' and JSON.parse it ourserves in order to have consistent behavior
+			// We fetch this as 'text' and JSON.parse it ourserves in order to have consistent behaviour
 			// between the localdev CORS helper and the real jQuery.get function, which would already parse
 			// this into an object based on the content-type header.
 			$.get('https://' + Config.routes.client + '/data/sets/' + format + '.json', {}, function (data) {
@@ -4132,7 +4132,7 @@
 			return Math.floor(val);
 		},
 
-		// initialization
+		// initialisation
 
 		getGen: function (format) {
 			format = '' + format;

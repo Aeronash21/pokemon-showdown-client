@@ -334,7 +334,7 @@ function getTextEntry(effect: TranslatableEffect, gen: number, lang: string): Cl
 type Comparable = number | string | boolean | Comparable[] | { reverse: Comparable };
 export const PSUtils = new class {
 	/**
-	 * Like string.split(delimiter), but only recognizes the first `limit`
+	 * Like string.split(delimiter), but only recognises the first `limit`
 	 * delimiters (default 1).
 	 *
 	 * `"1 2 3 4".split(" ", 2) => ["1", "2"]`
@@ -422,7 +422,7 @@ export const PSUtils = new class {
 };
 
 /**
- * Sanitize a room ID by removing anything that isn't alphanumeric or `-`.
+ * Sanitise a room ID by removing anything that isn't alphanumeric or `-`.
  * Shouldn't actually do anything except against malicious input.
  */
 export function toRoomid(roomid: string) {
@@ -690,7 +690,7 @@ export const Dex = new class implements ModdedDex {
 	}
 
 	/**
-	 * This is used to sanitize strings from data files like `moves.js` and
+	 * This is used to sanitise strings from data files like `moves.js` and
 	 * `teambuilder-tables.js`.
 	 *
 	 * This makes sure untrusted strings can't wreak havoc if someone forgets to
@@ -698,7 +698,7 @@ export const Dex = new class implements ModdedDex {
 	 *
 	 * None of these characters belong in these files, anyway. (They can be used
 	 * in move descriptions, but those are served from `text.js`, which are
-	 * definitely always treated as unsanitized.)
+	 * definitely always treated as unsanitised.)
 	 */
 	sanitizeName(name: any) {
 		if (!name) return '';

@@ -2028,7 +2028,7 @@ class RulesPanel extends PSRoomPanel<PopupRoom> {
 					Moderators have discretion to punish any behaviour they deem inappropriate, whether or not it's on this list. {}
 					If you disagree with a moderator ruling, appeal to an administrator (a user with ~ next to their name) or {}
 					<a href="https://pokemonshowdown.com/appeal">Discipline Appeals</a>.</p>
-				<p>(Note: The First Amendment does not apply to PS, since PS is not a government organization.)</p>
+				<p>(Note: The First Amendment does not apply to PS, since PS is not a government organisation.)</p>
 				<p><b>Chat</b></p>
 				<p><b>1.</b> {}
 					Do not spam, flame, or troll. This includes advertising, raiding, {}
@@ -2051,7 +2051,7 @@ class RulesPanel extends PSRoomPanel<PopupRoom> {
 					!isWarn && <>
 						<p><b>Usernames</b></p>
 						<p>Your username can be chosen and changed at any time. Keep in mind:</p>
-						<p><b>1.</b> Usernames may not impersonate a recognized user (a user with %, @, #, or ~ next to their name) {}
+						<p><b>1.</b> Usernames may not impersonate a recognised user (a user with %, @, #, or ~ next to their name) {}
 							or a famous person/organization that uses PS or is associated with Pokémon.</p>
 						<p><b>2.</b> Usernames may not be derogatory or insulting in nature, to an individual or group {}
 							(insulting yourself is okay as long as it's not too serious).</p>

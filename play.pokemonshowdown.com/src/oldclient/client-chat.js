@@ -1623,7 +1623,7 @@
 					break;
 
 				case 'unlink':
-					// |unlink| is deprecated in favor of |hidelines|
+					// |unlink| is deprecated in favour of |hidelines|
 					// note: this message has global effects, but it's handled here
 					// so that it can be included in the scrollback buffer.
 					if (Dex.prefs('nounlink')) return;
