@@ -1466,12 +1466,23 @@
 
 			// moves
 			if (!set.moves) set.moves = [];
-			buf += '<div class="setcol setcol-moves"><div class="setcell"><label>Moves</label>';
-			buf += '<input type="text" name="move1" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[0]) + '" autocomplete="off" /></div>';
-			buf += '<div class="setcell"><input type="text" name="move2" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[1]) + '" autocomplete="off" /></div>';
-			buf += '<div class="setcell"><input type="text" name="move3" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[2]) + '" autocomplete="off" /></div>';
-			buf += '<div class="setcell"><input type="text" name="move4" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[3]) + '" autocomplete="off" /></div>';
-			buf += '</div>';
+			if (Dex.pokeRogueRandomMoves(this.curTeam.format)) {
+				// PokeRogue Moveset Randomizer: every Pokémon gets four random moves when the battle starts,
+				// so there are none to pick (any the set has are ignored)
+				var randomTitle = 'Moveset Randomizer: every Pok&eacute;mon gets four random moves when the battle starts';
+				buf += '<div class="setcol setcol-moves" title="' + randomTitle + '"><div class="setcell"><label>Moves</label>';
+				for (var m = 0; m < 4; m++) {
+					buf += (m ? '<div class="setcell">' : '') + '<input type="text" class="textbox randommove" value="Random" disabled autocomplete="off" /></div>';
+				}
+				buf += '</div>';
+			} else {
+				buf += '<div class="setcol setcol-moves"><div class="setcell"><label>Moves</label>';
+				buf += '<input type="text" name="move1" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[0]) + '" autocomplete="off" /></div>';
+				buf += '<div class="setcell"><input type="text" name="move2" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[1]) + '" autocomplete="off" /></div>';
+				buf += '<div class="setcell"><input type="text" name="move3" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[2]) + '" autocomplete="off" /></div>';
+				buf += '<div class="setcell"><input type="text" name="move4" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.moves[3]) + '" autocomplete="off" /></div>';
+				buf += '</div>';
+			}
 
 			// stats
 			buf += '<div class="setcol setcol-stats"><div class="setrow"><label>Stats</label><button class="textbox setstats" name="stats">';

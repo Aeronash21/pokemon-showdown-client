@@ -1025,7 +1025,7 @@
 			{name: 'Inverse', rule: 'Inverse Mod', desc: 'The type chart is reversed'},
 			{name: 'Flip Stat', rule: 'Flipped Mod', desc: 'Base stats are reversed (HP and Speed swap, Attack and Sp. Def, Defense and Sp. Atk)'},
 			{name: 'No Passives', rule: 'PokeRogue No Passives', desc: 'No Pokémon has its passive ability'},
-			{name: 'Starter Points', rule: 'PokeRogue Starter Points = 10', desc: 'Your team\'s PokéRogue starter costs add up to 10 or fewer'},
+			{name: 'Starter Points', rule: 'PokeRogue Starter Points = {points}', desc: 'Your team\'s PokéRogue starter costs add up to {points} or fewer'},
 			{name: 'Moveset Randomizer', rule: 'PokeRogue Moveset Randomizer', desc: 'Every Pokémon gets four random moves when the battle starts'},
 			{name: 'Ability Randomizer', rule: 'PokeRogue Ability Randomizer', desc: 'Every Pokémon gets a random ability and passive when the battle starts'},
 		],
@@ -1035,16 +1035,24 @@
 			var id = toID(format.split('@@@')[0]);
 			return /^gen9pokerogue/.test(id) && !!BattleFormats[id] && !BattleFormats[id].team;
 		},
+		/** Starter Points: how many points a format's teams can spend (as its Starter Points format: Ubers 20, AG 30, others 10) */
+		pokeRogueStarterPointsFor: function (formatid) {
+			var key = toID(formatid).replace(/^gen9pokerogue/, '');
+			if (key.startsWith('ubers')) return 20;
+			if (key.startsWith('ag')) return 30;
+			return 10;
+		},
 		renderPokeRogueChallenges: function (format) {
 			var buf = '<div class="pokerogue-challenges' + (this.isPokeRogueChallengeFormat(format) ? '' : ' hidden') + '">';
 			buf += '<p><label class="label">Challenges:</label> <small>(PokéRogue\'s, any mix)</small></p><p>';
 			var formatName = format && BattleFormats[toID(format)] ? BattleFormats[toID(format)].name : '';
+			var points = String(this.pokeRogueStarterPointsFor(format));
 			for (var i = 0; i < this.pokeRogueChallenges.length; i++) {
 				var challenge = this.pokeRogueChallenges[i];
 				// (a challenge format already has its own)
 				if (formatName.includes('(' + challenge.name + ')')) continue;
 				buf += '<label class="checkbox" style="display:inline-block;margin-right:8px"><input type="checkbox" name="pokeroguechallenge" value="' +
-					BattleLog.escapeHTML(challenge.rule) + '" /> <abbr title="' + BattleLog.escapeHTML(challenge.desc) + '">' +
+					BattleLog.escapeHTML(challenge.rule.replace('{points}', points)) + '" /> <abbr title="' + BattleLog.escapeHTML(challenge.desc.replace('{points}', points)) + '">' +
 					BattleLog.escapeHTML(challenge.name) + '</abbr></label>';
 			}
 			buf += '</p></div>';

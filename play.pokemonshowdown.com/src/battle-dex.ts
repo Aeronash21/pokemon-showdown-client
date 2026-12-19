@@ -619,6 +619,11 @@ export const Dex = new class implements ModdedDex {
 		const table = window.BattleTeambuilderTable?.['pokerogue'];
 		return !!table?.customPassiveFormats?.[Dex.pokeRogueFormatKey(format)];
 	}
+	/** PokeRogue Moveset Randomizer: does every Pokémon get four random moves (so the teambuilder's are locked)? */
+	pokeRogueRandomMoves(format: string) {
+		const table = window.BattleTeambuilderTable?.['pokerogue'];
+		return !!table?.randomMovesetFormats?.[Dex.pokeRogueFormatKey(format)];
+	}
 	/**
 	 * PokeRogue formats: the dex their teambuilder uses. A Flip Stat format (Flipped
 	 * Mod) gets one whose species have their base stats reversed, as they are in its

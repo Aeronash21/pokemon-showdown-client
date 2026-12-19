@@ -1277,6 +1277,9 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			// format id without "gen9" -> 1, for formats with "PokeRogue Custom Passives" (PokeRogue AAA):
 			// the teambuilder's Passive box takes any ability
 			customPassiveFormats: {},
+			// format id without "gen9" -> 1, for formats with "PokeRogue Moveset Randomizer": the
+			// teambuilder's moves are random, not picked
+			randomMovesetFormats: {},
 			overrideTier: {},
 			tiers: [],
 			formatSlices: {},
@@ -1406,6 +1409,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			}
 			if (ruleTable.has('flippedmod')) table.flippedFormats[format.id.slice(4)] = 1;
 			if (ruleTable.has('pokeroguecustompassives')) table.customPassiveFormats[format.id.slice(4)] = 1;
+			if (ruleTable.has('pokeroguemovesetrandomizer')) table.randomMovesetFormats[format.id.slice(4)] = 1;
 		}
 
 		// Items: National Dex items, minus Z-Crystals (except Ultranecrozium Z), plus Max Mushrooms
