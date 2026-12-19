@@ -2220,19 +2220,23 @@
 		/** How many bars this Pokémon will have as the boss, as PokéRogue counts them, drawn like its HP bar. */
 		bossSetBarsHTML: function (set) {
 			var species = this.curTeam.dex.species.get(set.species);
-			var level = set.level || 100;
-			// (the server's BOSS_BUFFS: extra bars, 1 in a 1v1 and 3 in a 2v1)
+			// (the server's bossBattleBarsFor: more bars for weaker bosses)
 			var is2v1 = this.curTeam.format.includes('2v1');
-			var extraBars = is2v1 ? 3 : 1;
-			var bars = 2 + (level >= 100 ? 1 : 0) + (species.bst >= 670 ? 1 : 0) + extraBars;
-			var title = 'HP bars: 2, +1 at level 100, +1 for a base stat total of 670 or more, +' + extraBars +
-				(is2v1 ? ' in a 2v1' : ' in a Boss Battle') + ' (' + species.name + ': level ' + level + ', ' + species.bst + ')';
+			var bst = species.bst;
+			var bars;
+			if (bst >= 670) {
+				bars = is2v1 ? 1 : 2;
+			} else {
+				bars = Math.max(2, Math.min(16, Math.round(5.4 * Math.pow(600 / bst, 2)))) + (is2v1 ? (bst < 520 ? 3 : 2) : 0);
+			}
+			var title = species.name + ' (base stat total ' + bst + '): HP bars by base stat total, 5.4 \u00d7 (600 \u00f7 BST)\u00b2, ' +
+				'from 2 to 16, and 2 at 670 or more' + (is2v1 ? '; in a 2v1, 2 more (3 more under 520), and 1 at 670 or more' : '');
 			var buf = '<span class="bossbarpreview" title="' + BattleLog.escapeHTML(title) + '">';
 			buf += '<span class="bossbarpreview-bar">';
 			for (var s = 1; s < bars; s++) {
 				buf += '<span class="bossdivider" style="left:' + (100 * s / bars).toFixed(2) + '%"></span>';
 			}
-			buf += '</span> <strong>' + bars + '</strong> bars</span>';
+			buf += '</span> <strong>' + bars + '</strong> ' + (bars === 1 ? 'bar' : 'bars') + '</span>';
 			return buf;
 		},
 		setBossMode: function (mode) {
