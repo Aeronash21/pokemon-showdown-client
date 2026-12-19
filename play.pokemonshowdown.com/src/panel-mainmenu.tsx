@@ -305,6 +305,7 @@ export class MainMenuRoom extends PSRoom {
 				let isTeambuilderFormat = !team && !name.endsWith('Custom Game');
 				let teambuilderFormat = '' as ID;
 				let teambuilderFormatName = '';
+				let baseTeamFormat = '' as ID;
 				if (isTeambuilderFormat) {
 					teambuilderFormatName = name;
 					if (!id.startsWith('gen')) {
@@ -312,8 +313,15 @@ export class MainMenuRoom extends PSRoom {
 					}
 					let parenPos = teambuilderFormatName.indexOf('(');
 					if (parenPos > 0 && name.endsWith(')')) {
-						// variation of existing tier
-						teambuilderFormatName = teambuilderFormatName.slice(0, parenPos).trim();
+						if (section === 'PokeRogue Challenges') {
+							// PokeRogue challenges (e.g. PokeRogue OU (Mono Type)) are teambuilder formats of
+							// their own, so the teambuilder checks the challenge; they can use their base
+							// format's teams too
+							baseTeamFormat = toID(teambuilderFormatName.slice(0, parenPos));
+						} else {
+							// variation of existing tier
+							teambuilderFormatName = teambuilderFormatName.slice(0, parenPos).trim();
+						}
 					}
 					if (teambuilderFormatName !== name) {
 						teambuilderFormat = toID(teambuilderFormatName);
@@ -359,6 +367,7 @@ export class MainMenuRoom extends PSRoom {
 					teambuilderLevel,
 					partner,
 					teambuilderFormat,
+					baseTeamFormat,
 					isTeambuilderFormat,
 					effectType: 'Format',
 				};
@@ -876,10 +885,13 @@ class TeamDropdown extends preact.Component<{ format: string }> {
 		this.teamKey = (this.base as HTMLButtonElement).value;
 		this.forceUpdate();
 	};
-	getDefaultTeam(teambuilderFormat: string) {
+	getDefaultTeam(teambuilderFormat: string): string {
 		for (const team of PS.teams.list) {
 			if (!team.isBox && team.format === teambuilderFormat) return team.key;
 		}
+		// (a PokeRogue challenge: then its base format's teams)
+		const baseTeamFormat = window.BattleFormats?.[teambuilderFormat]?.baseTeamFormat;
+		if (baseTeamFormat) return this.getDefaultTeam(baseTeamFormat);
 		return '';
 	}
 	render() {

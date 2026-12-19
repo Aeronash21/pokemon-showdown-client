@@ -1416,6 +1416,7 @@ function toId() {
 					var isTeambuilderFormat = !team && name.slice(-11) !== 'Custom Game';
 					var teambuilderFormat = '';
 					var teambuilderFormatName = '';
+					var baseTeamFormat = '';
 					if (isTeambuilderFormat) {
 						teambuilderFormatName = name;
 						if (id.slice(0, 3) !== 'gen') {
@@ -1423,8 +1424,15 @@ function toId() {
 						}
 						var parenPos = teambuilderFormatName.indexOf('(');
 						if (parenPos > 0 && name.slice(-1) === ')') {
-							// variation of existing tier
-							teambuilderFormatName = $.trim(teambuilderFormatName.slice(0, parenPos));
+							if (section === 'PokeRogue Challenges') {
+								// PokeRogue challenges (e.g. PokeRogue OU (Mono Type)) are teambuilder formats of
+								// their own, so the teambuilder checks the challenge; they can use their base
+								// format's teams too
+								baseTeamFormat = toID(teambuilderFormatName.slice(0, parenPos));
+							} else {
+								// variation of existing tier
+								teambuilderFormatName = $.trim(teambuilderFormatName.slice(0, parenPos));
+							}
 						}
 						if (teambuilderFormatName !== name) {
 							teambuilderFormat = toID(teambuilderFormatName);
@@ -1472,6 +1480,7 @@ function toId() {
 						teambuilderLevel: teambuilderLevel,
 						partner: partner,
 						teambuilderFormat: teambuilderFormat,
+						baseTeamFormat: baseTeamFormat,
 						isTeambuilderFormat: isTeambuilderFormat,
 						effectType: 'Format'
 					};

@@ -211,7 +211,8 @@ class TeamDropdownPanel extends PSRoomPanel {
 		return PS.teams.list.filter(team => {
 			if (team.isBox) return false;
 			if (this.gen && !team.format.startsWith(this.gen)) return false;
-			if (this.format && team.format !== this.format) return false;
+			if (this.format && team.format !== this.format &&
+				team.format !== window.BattleFormats?.[this.format]?.baseTeamFormat) return false;
 			return true;
 		});
 	}
@@ -374,6 +375,8 @@ export interface FormatData {
 	teambuilderLevel?: number | null;
 	partner?: boolean;
 	teambuilderFormat?: ID;
+	/** PokeRogue challenges: the base format whose teams they can also use */
+	baseTeamFormat?: ID;
 	battleFormat?: string;
 	isTeambuilderFormat: boolean;
 	effectType: 'Format';

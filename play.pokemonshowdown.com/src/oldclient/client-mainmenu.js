@@ -1139,10 +1139,14 @@
 					teamIndex = this.curTeamIndex;
 				}
 				if (this.curTeamFormat !== teamFormat) {
-					for (var i = 0; i < teams.length; i++) {
-						if (teams[i].format === teamFormat && teams[i].capacity === 6) {
-							teamIndex = i;
-							break;
+					// (a PokeRogue challenge: its own teams first, then its base format's)
+					var teamFormats = format.baseTeamFormat ? [teamFormat, format.baseTeamFormat] : [teamFormat];
+					findTeam: for (var k = 0; k < teamFormats.length; k++) {
+						for (var i = 0; i < teams.length; i++) {
+							if (teams[i].format === teamFormats[k] && teams[i].capacity === 6) {
+								teamIndex = i;
+								break findTeam;
+							}
 						}
 					}
 				}
@@ -1547,6 +1551,14 @@
 
 			var teamFormat = (format.teambuilderFormat || (format.isTeambuilderFormat ? format.id : false));
 			this.teamFormat = teamFormat;
+			// PokeRogue challenges (e.g. PokeRogue OU (Mono Type)) can use their base format's teams too
+			var baseTeamFormat = (teamFormat && format.baseTeamFormat) || '';
+			var isFormatTeam = function (team) {
+				return (!team.format && !teamFormat) || team.format === teamFormat ||
+					(!!baseTeamFormat && team.format === baseTeamFormat);
+			};
+			var teamsHeader = BattleLog.escapeFormat(teamFormat) +
+				(baseTeamFormat ? ' and ' + BattleLog.escapeFormat(baseTeamFormat) : '') + ' teams';
 			if (!teams.length) {
 				bufs[curBuf] = '<li><p><em>You have no teams</em></p></li>';
 				bufs[curBuf] += '<li><button name="teambuilder" class="button"><strong>Teambuilder</strong><br />' + BattleLog.escapeFormat(teamFormat) + ' teams</button></li>';
@@ -1554,10 +1566,10 @@
 				var curTeam = (data.team === '' ? -1 : +data.team);
 				var count = 0;
 				if (teamFormat) {
-					bufs[curBuf] = '<li><h3 style="margin-bottom: 5px;">' + BattleLog.escapeFormat(teamFormat) + ' teams</h3></li>';
+					bufs[curBuf] = '<li><h3 style="margin-bottom: 5px;">' + teamsHeader + '</h3></li>';
 					bufs[curBuf] += '<li style="padding-bottom: 5px;"><label class="checkbox"><input type="checkbox"' + (this.folderToggleOn ? ' checked' : '') + '> Group by folders</label></li>';
 					for (var i = 0; i < teams.length; i++) {
-						if ((!teams[i].format && !teamFormat) || teams[i].format === teamFormat) {
+						if (isFormatTeam(teams[i])) {
 							var selected = (i === curTeam);
 							if (!this.folderToggleOn) {
 								bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
@@ -1616,7 +1628,7 @@
 						}
 						if (!isNoFolder) {
 							for (var i = 0; i < teams.length; i++) {
-								if ((!teams[i].format && !teamFormat) || teams[i].format === teamFormat) {
+								if (isFormatTeam(teams[i])) {
 									var selected = (i === curTeam);
 									if (teams[i].folder === "") {
 										bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
@@ -1627,7 +1639,7 @@
 							}
 						}
 					}
-					if (!count) bufs[curBuf] += '<li><p><em>You have no ' + BattleLog.escapeFormat(teamFormat) + ' teams</em></p></li>';
+					if (!count) bufs[curBuf] += '<li><p><em>You have no ' + teamsHeader + '</em></p></li>';
 					bufs[curBuf] += '<li><button name="teambuilder" class="button"><strong>Teambuilder</strong><br />' + BattleLog.escapeFormat(teamFormat) + ' teams</button></li>';
 					bufs[curBuf] += '<li><h3>Other teams</h3></li>';
 				} else {
@@ -1637,7 +1649,7 @@
 				}
 				if (this.isMoreTeams) {
 					for (var i = 0; i < teams.length; i++) {
-						if (teamFormat && teams[i].format === teamFormat) continue;
+						if (teamFormat && isFormatTeam(teams[i])) continue;
 						var selected = (i === curTeam);
 						bufs[curBuf] += '<li><button name="selectTeam" value="' + i + '" class="option' + (selected ? ' cur' : '') + '">' + BattleLog.escapeHTML(teams[i].name) + (teams[i].capacity === 1 ? ' <em>(Boss)</em>' : '') + '</button></li>';
 						count++;
