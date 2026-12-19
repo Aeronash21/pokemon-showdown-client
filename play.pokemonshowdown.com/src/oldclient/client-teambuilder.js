@@ -2216,11 +2216,12 @@
 		bossSetBarsHTML: function (set) {
 			var species = this.curTeam.dex.species.get(set.species);
 			var level = set.level || 100;
-			// (the server's BOSS_BUFFS: a 2v1 boss gets 3 more bars)
+			// (the server's BOSS_BUFFS: extra bars, 1 in a 1v1 and 3 in a 2v1)
 			var is2v1 = this.curTeam.format.includes('2v1');
-			var bars = 2 + (level >= 100 ? 1 : 0) + (species.bst >= 670 ? 1 : 0) + (is2v1 ? 3 : 0);
-			var title = 'HP bars: 2, +1 at level 100, +1 for a base stat total of 670 or more' +
-				(is2v1 ? ', +3 in a 2v1' : '') + ' (' + species.name + ': level ' + level + ', ' + species.bst + ')';
+			var extraBars = is2v1 ? 3 : 1;
+			var bars = 2 + (level >= 100 ? 1 : 0) + (species.bst >= 670 ? 1 : 0) + extraBars;
+			var title = 'HP bars: 2, +1 at level 100, +1 for a base stat total of 670 or more, +' + extraBars +
+				(is2v1 ? ' in a 2v1' : ' in a Boss Battle') + ' (' + species.name + ': level ' + level + ', ' + species.bst + ')';
 			var buf = '<span class="bossbarpreview" title="' + BattleLog.escapeHTML(title) + '">';
 			buf += '<span class="bossbarpreview-bar">';
 			for (var s = 1; s < bars; s++) {
