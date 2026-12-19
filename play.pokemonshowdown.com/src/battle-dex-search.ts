@@ -2312,7 +2312,8 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 				for (const id of eggMoves[lsetid] || []) if (moves.includes(id)) ids.add(id);
 			}
 			if (ids.size) {
-				eggMoveRows = [['header', `Pok\u00e9Rogue egg moves`], ...[...ids].sort().map(id => ['move', id as ID] as SearchRow)];
+				// (Array.from: Babel compiles spreads in loose mode, which only works on arrays)
+				eggMoveRows = [['header', `Pok\u00e9Rogue egg moves`], ...Array.from(ids).sort().map(id => ['move', id as ID] as SearchRow)];
 				moves = moves.filter(id => !ids.has(id));
 			}
 		}
