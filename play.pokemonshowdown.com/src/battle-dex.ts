@@ -474,7 +474,7 @@ export interface TeambuilderSpriteData {
  * How much bigger PokéRogue's battle sprites are drawn than their pictures, on both sides (see
  * getSpriteData). (2 would be PokéRogue's own proportions: its field is 320x180, Showdown's 640x360.)
  */
-const POKEROGUE_SPRITE_SCALE = 1.75;
+const POKEROGUE_SPRITE_SCALE = 1.75 * 1.25;
 /** [far side, near side]: how far below the scene's centre point PokéRogue sprites' feet go */
 const POKEROGUE_FEET_Y = [37, 73];
 
