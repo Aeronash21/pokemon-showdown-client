@@ -533,6 +533,40 @@ export const Dex = new class implements ModdedDex {
 	 * pokerogue-sprites.js), if PokéRogue has the Pokémon: normal, shiny, or its Rare (2) /
 	 * Epic (3) shiny variant (a Pokémon without one shows its plain shiny). Animated WebP.
 	 */
+	/**
+	 * The PokéRogue sprite a species is drawn with: its own, or for a form
+	 * PokéRogue doesn't draw, the one it looks like; '' if there's none.
+	 */
+	pokeRogueSpriteId(species: Species): string {
+		const sprites = (window as any).PokeRogueSprites;
+		if (!sprites || sprites[species.id]) return species.id;
+		const forme = toID(species.forme);
+		const lookalikes = [
+			// Totems: the usual form (drawn bigger, as Showdown draws Totems)
+			species.id.replace(/totem$/, ''),
+			// Toxtricity has one Gigantamax look, and PokéRogue draws one Mega Meowstic
+			species.id.replace(/lowkeygmax$/, 'gmax'),
+			species.id.replace(/fmega$/, 'mmega'),
+			// forms that look like the usual one
+			['dusk', 'antique', 'artisan', 'masterpiece'].includes(forme) ? toID(species.baseSpecies) : '',
+		];
+		return lookalikes.find(id => id && sprites[id]) || '';
+	}
+
+	/**
+	 * PokéRogue's own size for a sprite (its Pokemon.getSpriteScale): Gigantamax
+	 * forms, Eternamax Eternatus and Revavroom's Starmobiles 1.5x. And its back
+	 * Substitute doll is drawn at twice the size, and shown at half.
+	 */
+	pokeRogueSpriteScale(spriteid: string, front: boolean) {
+		if (spriteid === 'substitute') return front ? 1 : 0.5;
+		if (spriteid.endsWith('gmax') || spriteid === 'eternatuseternamax' ||
+			/^revavroom(segin|schedar|navi|ruchbah|caph)$/.test(spriteid)) {
+			return 1.5;
+		}
+		return 1;
+	}
+
 	getPokeRogueSprite(
 		speciesid: string, variant: number | undefined, female: boolean, front: boolean, shiny = true
 	) {
@@ -1268,25 +1302,38 @@ export const Dex = new class implements ModdedDex {
 
 		// PokéRogue's sprite, in every generation (as PokéRogue draws it: not scaled up like
 		// old generations' sprites)
-		const pokeRogueSprite = Dex.getPokeRogueSprite(
-			species.id, options.variant, options.gender === 'F', isFront, !!options.shiny
-		);
+		const pokeRogueId = Dex.pokeRogueSpriteId(species);
+		const pokeRogueSprite = pokeRogueId ? Dex.getPokeRogueSprite(
+			pokeRogueId, options.variant, options.gender === 'F', isFront, !!options.shiny
+		) : null;
 		if (pokeRogueSprite) {
 			spriteData.url = pokeRogueSprite.url;
 			spriteData.w = pokeRogueSprite.w;
 			spriteData.h = pokeRogueSprite.h;
 			spriteData.pixelated = true;
 		}
+		// A Pokémon PokéRogue doesn't draw at all (Pikachu in its caps): Showdown's pixel sprite,
+		// sized like PokéRogue's, so it isn't the odd one out
+		const pokeRogueLike = !pokeRogueSprite && !!Dex.pokeRoguePrefix && species.exists && !options.afd;
+		if (pokeRogueLike) {
+			spriteData.url = Dex.resourcePrefix + 'sprites/gen5' + (isFront ? '' : '-back') +
+				(options.shiny ? '-shiny' : '') + '/' + name + '.png';
+			spriteData.w = 96;
+			spriteData.h = 96;
+			spriteData.pixelated = true;
+		}
 
-		if (!options.noScale && pokeRogueSprite) {
+		if (!options.noScale && (pokeRogueSprite || pokeRogueLike)) {
 			// POKEROGUE_SPRITE_SCALE times bigger, on both sides (the scene already draws the near
-			// side bigger, 1.5x, or 2x for Gen 5, so back sprites are scaled up less, or not at all)
+			// side bigger, 1.5x, or 2x for Gen 5, so back sprites are scaled up less, or not at all),
+			// and as PokéRogue sizes some sprites (Gigantamax 1.5x...)
 			const nearScale = spriteData.gen === 5 ? 2 : 1.5;
-			const scale = isFront ? POKEROGUE_SPRITE_SCALE : POKEROGUE_SPRITE_SCALE / nearScale;
+			const scale = (isFront ? POKEROGUE_SPRITE_SCALE : POKEROGUE_SPRITE_SCALE / nearScale) *
+				Dex.pokeRogueSpriteScale(pokeRogueId, isFront);
 			spriteData.w = Math.round(spriteData.w * scale);
 			spriteData.h = Math.round(spriteData.h * scale);
 		}
-		if (!options.noScale && !pokeRogueSprite) {
+		if (!options.noScale && !pokeRogueSprite && !pokeRogueLike) {
 			if (graphicsGen > 4) {
 				// no scaling
 			} else if (spriteData.isFrontSprite) {
@@ -1302,8 +1349,8 @@ export const Dex = new class implements ModdedDex {
 			if (spriteData.gen <= 2) spriteData.y += 2;
 		}
 		if (isDynamax && !options.noScale) {
-			// (PokéRogue's sprites are scaled up already)
-			const dynamaxScale = pokeRogueSprite ? 1.25 : 2;
+			// (PokéRogue's sprites are scaled up already: Dynamax 1.5x, as PokéRogue draws Gigantamax)
+			const dynamaxScale = pokeRogueSprite || pokeRogueLike ? 1.5 : 2;
 			spriteData.w *= dynamaxScale;
 			spriteData.h *= dynamaxScale;
 			spriteData.y += -22;
@@ -1312,7 +1359,7 @@ export const Dex = new class implements ModdedDex {
 			spriteData.h *= 1.5;
 			spriteData.y += -11;
 		}
-		if (pokeRogueSprite && !options.noScale) {
+		if ((pokeRogueSprite || pokeRogueLike) && !options.noScale) {
 			// Feet on the bases (as in PokéRogue, which stands sprites on their bottom edge, and the
 			// PokéRogue arenas' bases: see build-tools/build-pokerogue-arenas.py): their bottom edge
 			// is POKEROGUE_FEET_Y px below where the scene centres sprites (pos() in
