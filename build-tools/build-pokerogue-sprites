@@ -141,7 +141,8 @@ for (const key of keys.sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompa
 const iconFiles = new Map();
 for (const dir of fs.readdirSync(path.join(pokemonDir, 'icons'))) {
 	const full = path.join(pokemonDir, 'icons', dir);
-	if (dir === 'variant' || !fs.statSync(full).isDirectory()) continue;
+	// (only the generations' folders: icons/egg has eggs named 1.png, 2.png..., which aren't Bulbasaur & co.)
+	if (!/^\d+$/.test(dir) || !fs.statSync(full).isDirectory()) continue;
 	for (const file of fs.readdirSync(full)) {
 		if (file.endsWith('.png')) iconFiles.set(file.slice(0, -4), path.join(full, file));
 	}
@@ -198,7 +199,7 @@ for (const { id, key, sizes, missing: lacking } of result.pokemon) {
 }
 
 // (bumped when the renderer changes what it draws, so browsers don't keep the old pictures)
-const RENDER_REVISION = 2;
+const RENDER_REVISION = 3;
 const version = `${assetsCommit.slice(0, 7) || new Date().toISOString().slice(0, 10)}.${RENDER_REVISION}`;
 fs.writeFileSync(path.join(outDir, 'pokerogue-sprites.js'),
 	`// PokéRogue's pictures, which this client shows instead of Showdown's (see README.md).\n` +
