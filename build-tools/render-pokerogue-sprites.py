@@ -101,17 +101,32 @@ def load_frames(base):
 	if isinstance(frames, dict):
 		frames = [dict(filename=name, **frame) for name, frame in frames.items()]
 	frames = sorted(frames, key=lambda frame: frame['filename'])
-	width = max(frame['sourceSize']['w'] for frame in frames)
-	height = max(frame['sourceSize']['h'] for frame in frames)
-	out = []
+	# Placed the way Phaser (PokéRogue's engine) draws them: a trimmed frame sits at its
+	# spriteSourceSize in a sourceSize box; an untrimmed frame is just its frame (Phaser ignores its
+	# spriteSourceSize and sourceSize, which some sheets get wrong, like Houndstone's: its frame
+	# is bigger than its sourceSize). PokéRogue anchors Pokémon at their bottom centre.
+	places = []
 	for frame in frames:
-		x, y, w, h = (frame['frame'][k] for k in 'xywh')
+		w, h = frame['frame']['w'], frame['frame']['h']
+		if frame.get('trimmed'):
+			box_w, box_h = frame['sourceSize']['w'], frame['sourceSize']['h']
+			dx, dy = frame['spriteSourceSize']['x'], frame['spriteSourceSize']['y']
+		else:
+			box_w, box_h, dx, dy = w, h, 0, 0
+		places.append((dx - box_w // 2, dy - box_h, w, h))
+	left = min(place[0] for place in places)
+	top = min(place[1] for place in places)
+	width = max(place[0] + place[2] for place in places) - left
+	height = max(place[1] + place[3] for place in places) - top
+	out = []
+	for frame, (px, py, w, h) in zip(frames, places):
+		x, y = frame['frame']['x'], frame['frame']['y']
 		if frame.get('rotated'):
 			piece = sheet.crop((x, y, x + h, y + w)).transpose(Image.ROTATE_90)
 		else:
 			piece = sheet.crop((x, y, x + w, y + h))
 		canvas = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-		canvas.paste(piece, (frame['spriteSourceSize']['x'], frame['spriteSourceSize']['y']))
+		canvas.paste(piece, (px - left, py - top))
 		out.append(canvas)
 	return out
 

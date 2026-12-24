@@ -197,7 +197,9 @@ for (const { id, key, sizes, missing: lacking } of result.pokemon) {
 	count += Object.keys(sizes).length * 2;
 }
 
-const version = assetsCommit.slice(0, 7) || new Date().toISOString().slice(0, 10);
+// (bumped when the renderer changes what it draws, so browsers don't keep the old pictures)
+const RENDER_REVISION = 2;
+const version = `${assetsCommit.slice(0, 7) || new Date().toISOString().slice(0, 10)}.${RENDER_REVISION}`;
 fs.writeFileSync(path.join(outDir, 'pokerogue-sprites.js'),
 	`// PokéRogue's pictures, which this client shows instead of Showdown's (see README.md).\n` +
 	`// Built by build-tools/build-pokerogue-sprites from pokerogue-assets ${assetsCommit || '(unknown commit)'}, ` +
