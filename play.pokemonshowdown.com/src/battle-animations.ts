@@ -738,6 +738,25 @@ export class BattleScene implements BattleSceneStub {
 			for (const badgeData of side.badges.slice(0, 3)) {
 				// ${badge.type}|${badge.format}|${BADGE_THRESHOLDS[badge.type]}-${badge.season}
 				const [type, format, details] = badgeData.split('|');
+				if (type === 'tour') {
+					// a tournament medal (server/chat-plugins/tour-medals.ts):
+					// tour|STYLE|TIER|GOLD-SILVER-BRONZE|FORMAT NAME, drawn with the season medals
+					const [, style, tier, counts, ...name] = badgeData.split('|');
+					const known = ['ou', 'randombattle', 'rotating'].includes(style) &&
+						['gold', 'silver', 'bronze'].includes(tier);
+					if (!known) continue;
+					const [gold, silver, bronze] = (counts || '').split('-').map(n => parseInt(n) || 0);
+					const places = [
+						gold ? `${gold} win${gold === 1 ? '' : 's'}` : '',
+						silver ? `${silver} runner-up finish${silver === 1 ? '' : 'es'}` : '',
+						bronze ? `${bronze} semi-final${bronze === 1 ? '' : 's'}` : '',
+					].filter(Boolean);
+					const hover = `${name.join('|')} tournaments: ${places.join(', ')}`;
+					badgehtml += `<img src="${Dex.resourcePrefix}sprites/misc/${style}_${tier}.png" ` +
+						`style="padding: 0px 1px 0px 1px" width="16" height="16" alt="" ` +
+						`title="${BattleLog.escapeHTML(hover)}" />`;
+					continue;
+				}
 				// todo, maybe make this more easily configured if we ever add badges for other stuff?
 				// but idk that we're planning that for now so
 				const [threshold] = details.split('-');
