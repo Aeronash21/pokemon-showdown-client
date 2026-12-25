@@ -1603,10 +1603,44 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	// Mods
 	//
 
+	// Formats whose moves have Pokémon Champions' changes, but that otherwise use another table:
+	// format id -> the mod whose move data and descriptions (below) they show
+	const championsFormats = {};
+	const championsMoveMods = {
+		// (Champions' moves from before December 2026)
+		championsregmb: 'championsregmb',
+		ndsharedpower: 'ndsharedpower',
+		ndmixandmega: 'ndsharedpower',
+		ndmixandmegabuilder: 'ndmixandmegabuilder',
+	};
+	for (const format of Dex.formats.all()) {
+		const mod = championsMoveMods[format.mod];
+		if (!mod || !fs.existsSync(`caches/pokemon-showdown/dist/data/mods/${mod}`)) continue;
+		championsFormats[format.id] = mod;
+		if (!BattleTeambuilderTable[mod]) BattleTeambuilderTable[mod] = {};
+	}
+	BattleTeambuilderTable['championsFormats'] = championsFormats;
+	const championsMods = [...new Set(Object.values(championsFormats))];
+
+	const { MovesText } = requireNoCache('../caches/pokemon-showdown/dist/data/text/moves.js');
+	const { AbilitiesText } = requireNoCache('../caches/pokemon-showdown/dist/data/text/abilities.js');
+	/** Champions' own description of a move or ability it changed (the server's data/text) */
+	const addChampionsText = (mod, overrides, textTable, modTable) => {
+		if (!mod.startsWith('champions') && !championsMods.includes(mod)) return;
+		for (const id in textTable) {
+			const text = textTable[id][mod] || textTable[id].champions;
+			if (!text || !modTable[id] || overrides[id]?.desc || overrides[id]?.shortDesc) continue;
+			if (!overrides[id]) overrides[id] = {};
+			overrides[id].desc = text.desc || text.shortDesc;
+			overrides[id].shortDesc = text.shortDesc || text.desc;
+		}
+	};
+
 	for (const mod of [
 		'gen3rs', 'gen3frlg', 'gen5bw1', 'gen7letsgo', 'gen8bdsp', 'gen9ssb', 'champions',
 		...(BattleTeambuilderTable['pokerogue'] ? ['pokerogue'] : []),
 		...(BattleTeambuilderTable['championspokerogue'] ? ['championspokerogue'] : []),
+		...championsMods,
 	]) {
 		const modDex = Dex.mod(mod);
 		const modData = modDex.data;
@@ -1661,6 +1695,23 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				if (JSON.stringify(modEntry[key]) !== JSON.stringify(parentEntry[key])) {
 					if (!overrideItemData[id]) overrideItemData[id] = {};
 					overrideItemData[id][key] = modEntry[key];
+				}
+			}
+		}
+
+		addChampionsText(mod, overrideMoveData, MovesText, modData.Moves);
+		addChampionsText(mod, overrideAbilityData, AbilitiesText, modData.Abilities);
+		if (championsMods.includes(mod)) {
+			// Everything else is as these formats already show it: the Champions table's for Regulation
+			// M-B, and the base data for the National Dex ones (whose moves aren't "Past" ones)
+			const table = BattleTeambuilderTable[mod];
+			const champions = mod.startsWith('champions') ? BattleTeambuilderTable['champions'] : null;
+			table.overrideSpeciesData = champions?.overrideSpeciesData || {};
+			table.overrideItemData = champions?.overrideItemData || {};
+			for (const overrides of champions ? [] : [overrideMoveData, overrideAbilityData]) {
+				for (const id in overrides) {
+					delete overrides[id].isNonstandard;
+					if (!Object.keys(overrides[id]).length) delete overrides[id];
 				}
 			}
 		}

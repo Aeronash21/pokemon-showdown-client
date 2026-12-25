@@ -82,6 +82,7 @@
 					this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 				}
 				if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
+				this.curTeam.dex = Dex.championsMovesDex(this.curTeam.format) || this.curTeam.dex;
 				Storage.activeSetList = this.curSetList;
 			}
 		},
@@ -815,6 +816,7 @@
 				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
 			if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
+			this.curTeam.dex = Dex.championsMovesDex(this.curTeam.format) || this.curTeam.dex;
 			Storage.activeSetList = this.curSetList = Storage.unpackTeam(this.curTeam.team);
 			this.curTeamIndex = i;
 			this.update();
@@ -1732,6 +1734,7 @@
 				this.curTeam.dex = Dex.pokeRogueDex(this.curTeam.format); // (Flip Stat: reversed base stats)
 			}
 			if (pokeRogueChampionsTable(this.curTeam.format)) this.curTeam.dex = Dex.mod('championspokerogue');
+			this.curTeam.dex = Dex.championsMovesDex(this.curTeam.format) || this.curTeam.dex;
 			this.save();
 			if (this.curTeam.gen === 5 && !Dex.loadedSpriteData['bw']) Dex.loadSpriteData('bw');
 			this.update();

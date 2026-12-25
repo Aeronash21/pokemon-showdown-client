@@ -384,7 +384,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 			if (ppUsed[1] < 0) ppUsed[1] = 0;
 			const move = this.side.battle.dex.moves.get(entry[0]);
 			let maxpp = (move.pp === 1 || move.noPPBoosts ? move.pp : move.pp * 8 / 5);
-			if (this.side.battle.tier.includes('Champions')) {
+			if (this.side.battle.dex.championsPP) {
 				maxpp = move.pp > 20 ? 20 : move.pp;
 				maxpp = move.pp === 1 || move.noPPBoosts ? move.pp : (move.pp / 5 + 1) * 4;
 			}
@@ -3646,6 +3646,8 @@ export class Battle {
 				window.BattleTeambuilderTable?.['championspokerogue']) {
 				this.dex = Dex.mod('championspokerogue' as ID);
 			}
+			// ND Shared Power, ND Mix and Mega, Champions Reg M-B: their versions of Champions' moves
+			this.dex = Dex.championsMovesDex(this.tier) || this.dex;
 			this.log(args);
 			break;
 		}

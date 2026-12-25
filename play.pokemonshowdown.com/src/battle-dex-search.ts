@@ -728,6 +728,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		this.baseResults = null;
 		this.baseIllegalResults = null;
 
+		// (ND Shared Power, ND Mix and Mega, Champions Reg M-B: their versions of Champions' moves)
+		const championsMovesDex = format && Dex.championsMovesDex(format);
 		if (format.startsWith('gen')) {
 			const gen = (Number(format.charAt(3)) || 6);
 			format = (format.slice(4) || 'customgame') as ID;
@@ -860,6 +862,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			format = (pokeRogueFormat.startsWith('chaos') ? 'anythinggoes' : pokeRogueFormat.slice(9) || 'ou') as ID;
 			this.isDoubles = format.startsWith('vgc');
 		}
+		if (championsMovesDex) this.dex = championsMovesDex;
 		this.format = format;
 
 		this.species = '' as ID;

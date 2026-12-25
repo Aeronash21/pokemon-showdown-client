@@ -641,8 +641,24 @@ export const Dex = new class implements ModdedDex {
 			window.BattleTeambuilderTable?.['pokerogue']) {
 			dex = Dex.pokeRogueDex(format);
 		}
-		return dex;
+		if (dex.gen === 9 && formatid.includes('champions') && formatid.includes('pokerogue') &&
+			window.BattleTeambuilderTable?.['championspokerogue']) {
+			dex = Dex.mod('championspokerogue' as ID);
+		}
+		return Dex.championsMovesDex(format) || dex;
 	}
+
+	/**
+	 * The dex of a format whose moves have Pokémon Champions' changes but that otherwise shows another
+	 * dex's data (ND Shared Power, ND Mix and Mega, Champions Reg M-B); null for any other format.
+	 */
+	championsMovesDex(format: string): ModdedDex | null {
+		const mod = window.BattleTeambuilderTable?.championsFormats?.[toID(format.split('@@@')[0])];
+		return mod ? Dex.mod(mod as ID) : null;
+	}
+
+	/** (see ModdedDex) */
+	readonly championsPP: boolean = false;
 
 	/** The format id without its "genN" (e.g. `pokerogueouflipstat`), as the PokeRogue tables key formats. */
 	pokeRogueFormatKey(format: string) {
@@ -1617,21 +1633,33 @@ export class ModdedDex {
 	constructor(modid: ID) {
 		this.modid = modid;
 		let gen = parseInt(modid.charAt(3), 10);
-		// (championspokerogue: PokeRogue Champions, Champions Reg M-D + PokéRogue passives and egg moves)
-		const gen9Mods = ['champions', 'pokerogue', 'championspokerogue'];
+		// (championspokerogue: PokeRogue Champions, Champions Reg M-D + PokéRogue passives and egg moves;
+		// championsregmb, ndsharedpower and ndmixandmegabuilder: see championsMovesDex)
+		const gen9Mods = [
+			'champions', 'pokerogue', 'championspokerogue', 'championsregmb', 'ndsharedpower', 'ndmixandmegabuilder',
+		];
 		if (gen9Mods.includes(this.modid)) gen = 9;
 		if ((!gen9Mods.includes(modid) && !modid.startsWith('gen')) || !gen) {
 			throw new Error("Unsupported modid");
 		}
 		this.gen = gen;
+		this.championsPP = gen9Mods.includes(modid) && modid !== 'ndsharedpower';
 	}
+	/** Do this mod's moves have Pokémon Champions' PP: (PP / 5 + 1) * 4, at most 20, with no PP Ups? */
+	readonly championsPP: boolean;
 	text: ClientDexText = {
 		getLanguage: () => Dex.text.getLanguage(),
 		getBrowserLanguage: () => Dex.text.getBrowserLanguage(),
 		languages: () => Dex.text.languages(),
 		findLanguage: lang => Dex.text.findLanguage(lang),
 		get: (effect: TranslatableEffect, lang = Dex.text.getLanguage()) => {
-			return getTextEntry(effect, this.gen, lang);
+			const entry = getTextEntry(effect, this.gen, lang);
+			// The mod's own descriptions (what PokéRogue and Champions change) come before the main series' text
+			const table = this.modid !== `gen${this.gen}` && window.BattleTeambuilderTable?.[this.modid];
+			const own = table?.[`override${effect.effectType}Data`]?.[effect.id];
+			if (own?.desc) entry.desc = own.desc;
+			if (own?.shortDesc) entry.shortDesc = own.shortDesc;
+			return entry;
 		},
 		typeName: (name, lang = Dex.text.getLanguage()) => getOtherName('TypeNames', name, lang),
 		natureName: (name, lang = Dex.text.getLanguage()) => getOtherName('NatureNames', name, lang),
