@@ -1025,6 +1025,7 @@
 			{name: 'Inverse', rule: 'Inverse Mod', desc: 'The type chart is reversed'},
 			{name: 'Flip Stat', rule: 'Flipped Mod', desc: 'Base stats are reversed (HP and Speed swap, Attack and Sp. Def, Defense and Sp. Atk)'},
 			{name: 'No Passives', rule: 'PokeRogue No Passives', desc: 'No Pokémon has its passive ability'},
+			{name: 'No Biomes', rule: 'PokeRogue No Biomes', desc: 'No PokéRogue biome (it decides Nature Power, Camouflage and Secret Power)'},
 			{name: 'Starter Points', rule: 'PokeRogue Starter Points = {points}', desc: 'Your team\'s PokéRogue starter costs add up to {points} or fewer'},
 			{name: 'Moveset Randomizer', rule: 'PokeRogue Moveset Randomizer', desc: 'Every Pokémon gets four random moves when the battle starts'},
 			{name: 'Ability Randomizer', rule: 'PokeRogue Ability Randomizer', desc: 'Every Pokémon gets a random ability and passive when the battle starts'},
